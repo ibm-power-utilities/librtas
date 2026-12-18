@@ -26,7 +26,7 @@ jobs:
 #        include:
 #          - image: docker.io/alpine:latest
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -57,7 +57,7 @@ jobs:
 #            cflags:
 #              - '-Wall -Og -fsanitize=address -fsanitize=undefined'
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -89,7 +89,7 @@ jobs:
           - docker.io/debian:testing
           - docker.io/debian:stable
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v7
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
