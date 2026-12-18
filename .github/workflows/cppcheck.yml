@@ -5,9 +5,13 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   cppcheck:
     runs-on: ubuntu-26.04
+    timeout-minutes: 5
     steps:
     - uses: actions/checkout@v7
     - name: Install cppcheck

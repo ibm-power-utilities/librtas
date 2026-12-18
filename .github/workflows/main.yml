@@ -5,9 +5,21 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# Cancel superseded CI runs on PRs and development branches.
+# Never cancel running CI on next or master.
+# These branches are updated infrequently, so pending-run
+# replacement is not expected to be an issue.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/next' && github.ref != 'refs/heads/master' }}
+
 jobs:
   qemu-ppc64le-builds:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -42,6 +54,7 @@ jobs:
 
   native-builds:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -69,6 +82,7 @@ jobs:
 
   cross-builds:
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
