@@ -215,6 +215,7 @@ test "${_arg_cc}" = "clang" && pkgs+=(clang)
 # Alpine-specific packages
 apk_pkgs=(
     # libabigail-tools is in edge but not 3.18
+    gcc # clang on Alpine needs gcc for ld (binutils) and libgcc_s.so
     cmocka-dev
     linux-headers
     musl-dev
