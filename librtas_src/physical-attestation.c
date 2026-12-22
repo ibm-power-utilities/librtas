@@ -29,8 +29,8 @@
  * @param work_area_bytes size of work area
  * @return 0 on success, !0 on failure
  */
-int phy_attestation_user(char *workarea, int seq_num, int *next_seq_num,
-			      int *work_area_bytes)
+static int phy_attestation_user(char *workarea, int seq_num, int *next_seq_num,
+				int *work_area_bytes)
 {
 	uint32_t workarea_pa;
 	uint64_t elapsed = 0;

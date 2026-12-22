@@ -36,8 +36,9 @@
  * @param bytes_ret
  * @return 0 on success, !0 othwerwise
  */
-int platform_dump_user(uint64_t dump_tag, uint64_t sequence, void *buffer,
-		       size_t length, uint64_t *seq_next, uint64_t *bytes_ret)
+static int platform_dump_user(uint64_t dump_tag, uint64_t sequence,
+			      void *buffer, size_t length, uint64_t *seq_next,
+			      uint64_t *bytes_ret)
 {
 	uint64_t elapsed = 0;
 	uint32_t kernbuf_pa = 0;
@@ -131,8 +132,9 @@ static int platform_dump_fd_new(uint64_t dump_tag)
 	return fd;
 }
 
-int platform_dump_kernel(uint64_t dump_tag, uint64_t sequence, void *buffer,
-		size_t length, uint64_t *seq_next, uint64_t *bytes_ret)
+static int platform_dump_kernel(uint64_t dump_tag, uint64_t sequence,
+				void *buffer, size_t length, uint64_t *seq_next,
+				uint64_t *bytes_ret)
 {
 	int fd = (sequence == 0) ? platform_dump_fd_new(dump_tag)
 				: (int)sequence;

@@ -34,7 +34,7 @@ static const char indices_devpath[] = "/dev/papr-indices";
  * @param state reference to state variable
  * @return 0 on success, !0 otherwise
  */
-int get_dynamic_sensor_fallback(int sensor, void *loc_code, int *state)
+static int get_dynamic_sensor_fallback(int sensor, void *loc_code, int *state)
 {
 	uint32_t loc_pa = 0;
 	void *locbuf;
@@ -75,7 +75,8 @@ int get_dynamic_sensor_fallback(int sensor, void *loc_code, int *state)
  * @param loc_code
  * @return 0 on success, !0 otherwise
  */
-int set_dynamic_indicator_fallback(int indicator, int new_value, void *loc_code)
+static int set_dynamic_indicator_fallback(int indicator, int new_value,
+					  void *loc_code)
 {
 	uint32_t loc_pa = 0;
 	void *locbuf;
@@ -116,8 +117,8 @@ int set_dynamic_indicator_fallback(int indicator, int new_value, void *loc_code)
  * @param next
  * @return 0 on success, !0 otherwise
  */
-int get_indices_fallback(int is_sensor, int type, char *workarea, size_t size,
-		     int start, int *next)
+static int get_indices_fallback(int is_sensor, int type, char *workarea,
+				size_t size, int start, int *next)
 {
 	uint32_t kernbuf_pa;
 	__be32 be_next;
