@@ -110,8 +110,8 @@ print_re_cpu_scn(struct scn_header *shdr, int verbosity)
     if (cpu->sysbus_protocol) 
        len += rtas_print("System bus protocol/transfer.\n");
 
-    len += rtas_print(PRNT_FMT_2, "CPU id:", cpu->id,
-                      "Failing Element:", cpu->element);
+    len += rtas_print(PRNT_FMT_2, "CPU id:", (unsigned int)cpu->id,
+                      "Failing Element:", (unsigned int)cpu->element);
     
     len += rtas_print(PRNT_FMT_ADDR, "Failing address:", 
 	              cpu->failing_address_hi, 

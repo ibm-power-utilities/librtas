@@ -124,16 +124,18 @@ print_re_mem_scn(struct scn_header *shdr, int verbosity)
     }
     
     len += rtas_print("Memory Controller that detected failure: %x.\n", 
-	              mem->controller_detected);
+	              (unsigned int)mem->controller_detected);
     len += rtas_print("Memory Controller that faulted: %x.\n", 
-	              mem->controller_faulted);
+	              (unsigned int)mem->controller_faulted);
     
     len += rtas_print(PRNT_FMT_ADDR, "Failing address:", 
 	              mem->failing_address_hi, mem->failing_address_lo);
     
-    len += rtas_print(PRNT_FMT_2, "ECC syndrome bits:", mem->ecc_syndrome,
-                      "Memory Card:", mem->memory_card);
-    len += rtas_print(PRNT_FMT_2, "Failing element:", mem->element, 
+    len += rtas_print(PRNT_FMT_2, "ECC syndrome bits:",
+                      (unsigned int)mem->ecc_syndrome,
+                      "Memory Card:", (unsigned int)mem->memory_card);
+    len += rtas_print(PRNT_FMT_2, "Failing element:",
+                      (unsigned int)mem->element,
                       "Sub element bits:", mem->sub_elements);
 
     len += rtas_print("\n");

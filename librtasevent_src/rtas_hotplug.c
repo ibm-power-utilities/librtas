@@ -112,12 +112,15 @@ print_re_hotplug_scn(struct scn_header *shdr, int verbosity)
     hotplug = (struct rtas_hotplug_scn *)shdr;
 
     len += print_v6_hdr("Hotplug section", &hotplug->v6hdr, verbosity);
-    len += rtas_print(PRNT_FMT" (%s)\n", "Hotplug Type:", hotplug->type,
+    len += rtas_print(PRNT_FMT" (%s)\n", "Hotplug Type:",
+		      (unsigned int)hotplug->type,
 		      hotplug_types[hotplug->type]);
-    len += rtas_print(PRNT_FMT" (%s)\n", "Hotplug Action:", hotplug->action,
+    len += rtas_print(PRNT_FMT" (%s)\n", "Hotplug Action:",
+		      (unsigned int)hotplug->action,
 		      hotplug_actions[hotplug->action]);
     len += rtas_print(PRNT_FMT" (%s)\n", "Hotplug Identifier:",
-		      hotplug->identifier, hotplug_ids[hotplug->identifier]);
+		      (unsigned int)hotplug->identifier,
+		      hotplug_ids[hotplug->identifier]);
 
     if (hotplug->identifier == RTAS_HP_ID_DRC_NAME) {
 	len += rtas_print("%-20s%s", "Hotplug drc_name:", hotplug->u1.drc_name);
