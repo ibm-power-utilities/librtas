@@ -30,14 +30,14 @@ jobs:
           - docker.io/alpine:latest
         cc: [gcc, clang]
         arch: [ppc64le]
-        arg: [--no-abi-check]
         include:
           - cc: gcc
             cflags: '-Werror'
           - cc: clang
             cflags: '-Wall'
-#        include:
-#          - image: docker.io/alpine:latest
+          # Alpine has no libabigail and no musl ABI baseline.
+          - image: docker.io/alpine:latest
+            arg: --no-abi-check
     steps:
     - uses: actions/checkout@v7
     - name: Register problem matchers
@@ -111,4 +111,4 @@ jobs:
     - name: Build and test
       run: |
         set -eux
-        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.build.cc_cmd }} --install ${{ matrix.build.cc_pkg }} --install ${{ matrix.build.libc_pkg }} --no-tests --no-abi-check --no-distcheck
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.build.cc_cmd }} --install ${{ matrix.build.cc_pkg }} --install ${{ matrix.build.libc_pkg }} --no-tests --no-distcheck
