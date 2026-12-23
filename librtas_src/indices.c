@@ -22,17 +22,9 @@
 
 static const char indices_devpath[] = "/dev/papr-indices";
 
-/**
- * rtas_get_dynamic_sensor
- * @brief Interface to ibm,get-dynamic-sensor-state rtas call
- *
- * On success the variable referenced by the state parameter will contain
- * the state of the sensor
- *
- * @param sensor sensor to retrieve
- * @param loc_code location code of the sensor
- * @param state reference to state variable
- * @return 0 on success, !0 otherwise
+/*
+ * ibm,get-dynamic-sensor-state through the rtas() syscall, see
+ * rtas_get_dynamic_sensor()
  */
 static int get_dynamic_sensor_fallback(int sensor, void *loc_code, int *state)
 {
@@ -66,14 +58,9 @@ static int get_dynamic_sensor_fallback(int sensor, void *loc_code, int *state)
 	return rc ? rc : status;
 }
 
-/**
- * rtas_set_dynamic_indicator
- * @brief Interface to the ibm,set-dynamic-indicator rtas call
- *
- * @param indicator indicator to set
- * @param new_value value to set the indicator to
- * @param loc_code
- * @return 0 on success, !0 otherwise
+/*
+ * ibm,set-dynamic-indicator through the rtas() syscall, see
+ * rtas_set_dynamic_indicator()
  */
 static int set_dynamic_indicator_fallback(int indicator, int new_value,
 					  void *loc_code)
@@ -105,18 +92,7 @@ static int set_dynamic_indicator_fallback(int indicator, int new_value,
 	return rc ? rc : status;
 }
 
-/**
- * rtas_get_indices
- * @brief Interface to the ibm,get-indices rtas call
- *
- * @param is_sensor is this index a sensor?
- * @param type
- * @param workarea additional args to the rtas call
- * @param size
- * @param start
- * @param next
- * @return 0 on success, !0 otherwise
- */
+/* ibm,get-indices through the rtas() syscall, see rtas_get_indices() */
 static int get_indices_fallback(int is_sensor, int type, char *workarea,
 				size_t size, int start, int *next)
 {
@@ -348,6 +324,38 @@ static void indices_fn_setup(void)
 
 static pthread_once_t indices_fn_setup_once = PTHREAD_ONCE_INIT;
 
+/**
+ * rtas_get_indices
+ * @brief Interface to the ibm,get-indices rtas call
+ *
+ * Retrieve the list of sensor or indicator indices of a given type, along
+ * with their location codes. The complete list may take several calls to
+ * retrieve. The first call must pass a @a start value of 1. While the call
+ * returns 1 (more data available), pass the value returned in @a next as
+ * @a start on the following call. A new sequence must not be interleaved
+ * with an unfinished sequence for a different type.
+ *
+ * On success the work area holds the raw RTAS data: a 32-bit count of the
+ * indices returned, followed by that many sets of (32-bit index, 32-bit
+ * location code length including NULs, NULL terminated location code padded
+ * to a 4 byte boundary). The data is big-endian; librtas performs no endian
+ * conversion of the buffer contents, so that is left to the caller.
+ *
+ * The /dev/papr-indices character device is used when it is available,
+ * otherwise the call is made through the legacy rtas() syscall. With the
+ * character device @a size must be 4096 bytes.
+ *
+ * @param is_sensor 1 to retrieve sensor indices, 0 for indicator indices
+ * @param type indicator or sensor type token (for example 9006)
+ * @param workarea buffer to return the index data in
+ * @param size size of @a workarea in bytes
+ * @param start starting number, 1 for the first call, then the value
+ *        returned in @a next by the previous call
+ * @param next reference to return the starting number to use on the next
+ *        call when more data is available; must not be NULL
+ * @return 0 on success with no more data, 1 on success with more data
+ *         available, !0 otherwise (a librtas error or an RTAS status)
+ */
 int rtas_get_indices(int is_sensor, int type, char *workarea, size_t size,
 			int start, int *next)
 {
@@ -356,12 +364,47 @@ int rtas_get_indices(int is_sensor, int type, char *workarea, size_t size,
 				start, next);
 }
 
+/**
+ * rtas_get_dynamic_sensor
+ * @brief Interface to the ibm,get-dynamic-sensor-state rtas call
+ *
+ * Retrieve the state of a sensor that is identified by its location code
+ * instead of an index. On success the variable referenced by @a state
+ * contains the state of the sensor.
+ *
+ * The /dev/papr-indices character device is used when it is available,
+ * otherwise the call is made through the legacy rtas() syscall.
+ *
+ * @param sensor sensor type token
+ * @param loc_code location code of the sensor, a 32-bit big-endian length
+ *        (including the terminating NUL) followed by the NULL terminated
+ *        location code string
+ * @param state reference to return the sensor state in
+ * @return 0 on success, !0 otherwise (a librtas error or an RTAS status)
+ */
 int rtas_get_dynamic_sensor(int sensor, void *loc_code, int *state)
 {
 	pthread_once(&indices_fn_setup_once, indices_fn_setup);
 	return get_dynamic_sensor_fn(sensor, loc_code, state);
 }
 
+/**
+ * rtas_set_dynamic_indicator
+ * @brief Interface to the ibm,set-dynamic-indicator rtas call
+ *
+ * Set the state of an indicator that is identified by its location code
+ * instead of an index.
+ *
+ * The /dev/papr-indices character device is used when it is available,
+ * otherwise the call is made through the legacy rtas() syscall.
+ *
+ * @param indicator indicator type token
+ * @param new_value state to set the indicator to
+ * @param loc_code location code of the indicator, a 32-bit big-endian length
+ *        (including the terminating NUL) followed by the NULL terminated
+ *        location code string
+ * @return 0 on success, !0 otherwise (a librtas error or an RTAS status)
+ */
 int rtas_set_dynamic_indicator(int indicator, int new_value, void *loc_code)
 {
 	pthread_once(&indices_fn_setup_once, indices_fn_setup);

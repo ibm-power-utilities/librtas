@@ -12,17 +12,9 @@
 
 static const char sysparm_devpath[] = "/dev/papr-sysparm";
 
-/**
- * rtas_get_sysparm
- * @brief Interface to the ibm,get-system-parameter rtas call
- *
- * On successful completion the data parameter will contain the system
- * parameter results
- *
- * @param parameter system parameter to retrieve
- * @param length data buffer length
- * @param data reference to buffer to return parameter in
- * @return 0 on success, !0 otherwise
+/*
+ * ibm,get-system-parameter through the rtas() syscall, see
+ * rtas_get_sysparm()
  */
 static int
 get_sysparm_syscall_fallback(unsigned int parameter, unsigned int length, char *data)
@@ -51,13 +43,9 @@ get_sysparm_syscall_fallback(unsigned int parameter, unsigned int length, char *
 	return rc ? rc : status;
 }
 
-/**
- * rtas_set_sysparm
- * @brief Interface to the ibm,set-system-parameter rtas call
- *
- * @param parameter
- * @param data
- * @return 0 on success, !0 otherwise
+/*
+ * ibm,set-system-parameter through the rtas() syscall, see
+ * rtas_set_sysparm()
  */
 static int
 set_sysparm_syscall_fallback(unsigned int parameter, char *data)
@@ -215,12 +203,52 @@ static void sysparm_fn_setup(void)
 
 static pthread_once_t sysparm_fn_setup_once = PTHREAD_ONCE_INIT;
 
+/**
+ * rtas_get_sysparm
+ * @brief Interface to the ibm,get-system-parameter rtas call
+ *
+ * On successful completion the data parameter will contain the system
+ * parameter results. The first two bytes of the buffer hold the length of
+ * the parameter data that follows, in big-endian order. Beyond that,
+ * librtas performs no endian conversion of the buffer contents, so that is
+ * left to the caller.
+ *
+ * The /dev/papr-sysparm character device is used when it is available,
+ * otherwise the call is made through the legacy rtas() syscall.
+ *
+ * @param parameter system parameter token to retrieve
+ * @param length size in bytes of the buffer referenced by @a data, including
+ *        the two byte length field
+ * @param data reference to buffer to return the parameter in
+ * @return 0 on success, !0 otherwise (a librtas error or an RTAS status such
+ *         as -3 for a parameter that is not supported or -9002 if access is
+ *         not authorized)
+ */
 int rtas_get_sysparm(unsigned int parameter, unsigned int length, char *data)
 {
 	pthread_once(&sysparm_fn_setup_once, sysparm_fn_setup);
 	return get_sysparm_fn(parameter, length, data);
 }
 
+/**
+ * rtas_set_sysparm
+ * @brief Interface to the ibm,set-system-parameter rtas call
+ *
+ * The caller encodes the length of the parameter data in the first two bytes
+ * of the buffer in big-endian order, followed by that many bytes of data.
+ * librtas performs no endian conversion of the buffer contents, so that is
+ * left to the caller.
+ *
+ * The /dev/papr-sysparm character device is used when it is available,
+ * otherwise the call is made through the legacy rtas() syscall.
+ *
+ * @param parameter system parameter token to set
+ * @param data reference to the buffer holding the two byte length followed by
+ *        the new value of the parameter
+ * @return 0 on success, !0 otherwise (a librtas error or an RTAS status such
+ *         as -3 for a parameter that is not supported, -9002 if access is
+ *         not authorized, or -9999 for an invalid value)
+ */
 int rtas_set_sysparm(unsigned int parameter, char *data)
 {
 	pthread_once(&sysparm_fn_setup_once, sysparm_fn_setup);
