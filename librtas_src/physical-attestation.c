@@ -187,11 +187,28 @@ static void phy_attestation_fn_setup(void)
  * rtas_physical_attestation
  * @brief Interface for ibm,physical-attestation rtas call.
  *
- * @param workarea input/output work area for rtas call
- * @param seq_num sequence number of the rtas call
- * @param next_seq_num next sequence number
- * @param work_area_bytes size of input/output work area
- * @return 0 on success, !0 on failure
+ * A complete retrieval may take several calls: start with a seq_num of 1,
+ * then pass the value returned in next_seq_num as seq_num on each following
+ * call while 1 is returned.
+ *
+ * When /dev/papr-physical-attestation is available it is used instead of
+ * the RTAS call. In that case next_seq_num is a file descriptor, which must
+ * be passed back as seq_num unchanged.
+ *
+ * @param workarea input/output work area for rtas call. On the first call
+ *	it holds the attestation command, on return the attestation data.
+ * @param seq_num 1 on the first call, otherwise the next_seq_num value
+ *	returned by the previous call
+ * @param next_seq_num assigned the value to pass as seq_num on the next
+ *	call, or 1 if no more calls are required
+ * @param work_area_bytes on entry the number of valid bytes in workarea
+ *	(at most 4096), on return the number of valid bytes returned
+ * @return
+ *	0 the data is complete
+ *	1 more data is available, call again
+ *	RTAS_IO_ASSERT work_area_bytes is 0 or too large, or the firmware
+ *		returned more data than fits in workarea
+ *	or another RTAS status or librtas error
  */
 int rtas_physical_attestation(char *workarea, int seq_num, int *next_seq_num,
 				int *work_area_bytes)

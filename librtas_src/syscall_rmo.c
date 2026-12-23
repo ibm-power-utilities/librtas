@@ -395,11 +395,12 @@ int interface_exists(void)
 
 /**
  * rtas_free_rmo_buffer
- * @brief free the rmo buffer used by librtas
+ * @brief Free an RMO buffer allocated by rtas_get_rmo_buffer()
  *
- * @param buf virtual address of mmap()'ed buffer
- * @param phys_addr physical address of low mem buffer
- * @param size size of buffer
+ * @param buf virtual address of the mmap()'ed buffer
+ * @param phys_addr physical address of the low memory buffer
+ * @param size size of the buffer in bytes, rounded up to a multiple of
+ *	4096 (use the same size that was passed to rtas_get_rmo_buffer())
  * @return 0 on success, !0 otherwise
  *	RTAS_FREE_ERR - Free called before get
  * 	RTAS_IO_ASSERT - Unexpected I/O Error
@@ -440,13 +441,14 @@ int rtas_free_rmo_buffer(void *buf, uint32_t phys_addr, size_t size)
 
 /**
  * rtas_get_rmo_buffer
- * @brief Retrive the RMO buffer used by librtas
+ * @brief Retrieve an RMO buffer for use as an RTAS work area
  *
  * On successful completion the buf parameter will reference an allocated
- * area of RMO memory and the phys_addr parameter will refernce the
+ * area of RMO memory and the phys_addr parameter will reference the
  * physical address of the RMO buffer.
  *
- * @param size Size of requested region.  Must be a multiple of 4096.
+ * @param size Size of requested region in bytes. The size is rounded up
+ *	to a multiple of 4096.
  * @param buf Assigned to mmap'ed buffer of acquired region
  * @param phys_addr  Assigned to physical address of acquired region
  * @return 0 on success, !0 otherwise

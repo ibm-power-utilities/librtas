@@ -273,8 +273,25 @@ int rtas_activate_firmware(void)
  * rtas_cfg_connector
  * @brief Interface for ibm,configure-connector rtas call
  *
- * @param workarea buffer containg args to ibm,configure-connector
- * @return 0 on success, !0 on failure
+ * The configuration of a connector takes several calls. On the first call
+ * the work area is initialized with the DRC index of the connector, and on
+ * each following call it is passed back unmodified from the previous
+ * return. Busy and extended delay statuses are handled internally.
+ *
+ * @param workarea work area of WORK_AREA_SIZE (4096) bytes, in/out
+ * @return
+ *	0 configuration complete
+ *	1 next sibling, call again
+ *	2 next child, call again
+ *	3 next property, call again
+ *	4 previous parent, call again
+ *	-1 hardware error
+ *	-9001 the DR entity cannot be supported in this system
+ *	-9002 the DR entity cannot be supported in this connector
+ *	-9003 the connector is unusable, available for exchange or available
+ *		for recovery
+ *	RTAS_TIMEOUT the timeout set by rtas_delay_timeout() was exceeded
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_cfg_connector(char *workarea)
 {
@@ -328,10 +345,15 @@ int rtas_cfg_connector(char *workarea)
 
 /**
  * rtas_delay_timeout
- * @brief Interface to retrieve the rtas timeout delay
+ * @brief Set the maximum time librtas retries busy and extended delay statuses
  *
- * @param timeout_ms timeout in milli-seconds
- * @return delay time
+ * When an RTAS call returns a busy or extended delay status librtas
+ * delays and calls again. This sets the maximum total time spent doing
+ * so for a single librtas call. When the time is exceeded the call
+ * returns RTAS_TIMEOUT. By default there is no limit.
+ *
+ * @param timeout_ms maximum total delay in milli-seconds, 0 for no limit
+ * @return 0 on success, !0 otherwise
  */
 int rtas_delay_timeout(uint64_t timeout_ms)
 {
@@ -407,10 +429,16 @@ int rtas_display_msg(char *buf)
  * rtas_errinjct
  * @brief Interface to the ibm,errinjct rtas call
  *
- * @param etoken errinjct token
- * @param otoken errinjct open token
- * @param workarea additional args to ibm,errinjct
- * @return 0 on success, !0 otherwise
+ * @param etoken token of the error injection class
+ * @param otoken open token returned by rtas_errinjct_open()
+ * @param workarea buffer of 1024 bytes holding the error specific arguments,
+ *	in/out
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-3 argument error
+ *	-4 the facility is not open, or was not opened by the caller
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_errinjct(int etoken, int otoken, char *workarea)
 {
@@ -442,10 +470,14 @@ int rtas_errinjct(int etoken, int otoken, char *workarea)
 
 /**
  * rtas_errinjct_close
- * @brief Inerface to close the ibm,errinjct facility
+ * @brief Interface to close the ibm,errinjct facility
  *
- * @param otoken errinjct open token
- * @return 0 on success, !0 otherwise
+ * @param otoken open token returned by rtas_errinjct_open()
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-4 the facility is not open, or was not opened by the caller
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_errinjct_close(int otoken)
 {
@@ -465,11 +497,17 @@ int rtas_errinjct_close(int otoken)
  * rtas_errinjct_open
  * @brief Interface to open the ibm,errinjct facility
  *
- * This call will set the value refrenced by otoken to the open token
+ * This call will set the value referenced by otoken to the open token
  * for the ibm,errinjct facility
  *
- * @param otoken pointer to open token
- * @return 0 on success, !0 otherwise
+ * @param otoken assigned the open token to pass to rtas_errinjct() and
+ *	rtas_errinjct_close()
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-4 the facility is already open
+ *	-5 error injection is not enabled
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_errinjct_open(int *otoken)
 {
@@ -498,11 +536,18 @@ int rtas_errinjct_open(int *otoken)
  *
  * On successful completion the info value is returned.
  *
- * @param config_addr
- * @param phb_unit_id
- * @param func
- * @param info
- * @return 0 on success, !0 otherwise
+ * @param config_addr configuration address, with the register fields set
+ *	to 0
+ * @param phb_id unit ID of the PHB the configuration address belongs to
+ * @param func 0 to get the PE configuration address, or 1 to query the
+ *	shared PE state
+ * @param info assigned the result. For a func of 0 it is the PE
+ *	configuration address. For a func of 1 it is 0 if config_addr is not
+ *	in a PE, 1 if the PE is not shared or 2 if the PE is shared.
+ * @return
+ *	0 on success
+ *	-3 parameter error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_get_config_addr_info2(uint32_t config_addr, uint64_t phb_id,
 			       uint32_t func, uint32_t *info)
@@ -532,9 +577,15 @@ int rtas_get_config_addr_info2(uint32_t config_addr, uint64_t phb_id,
  * On success this routine will set the variable referenced by the level
  * parameter to the power level
  *
- * @param powerdomain
- * @param level reference to the power level variable
- * @return 0 on success, !0 otherwise
+ * @param powerdomain token identifying the power domain, as found in the
+ *	OF device tree
+ * @param level reference to the power level variable. A level of 100 is
+ *	full power and 0 is off.
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-3 the current level cannot be determined
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_get_power_level(int powerdomain, int *level)
 {
@@ -562,8 +613,9 @@ int rtas_get_power_level(int powerdomain, int *level)
  * On successful completion the state parameter will reference the current
  * state of the sensor
  *
- * @param sensor
- * @param index sensor index
+ * @param sensor sensor type token (see the "Defined Sensors" table in
+ *	PAPR)
+ * @param index index of the sensor of that type
  * @param state reference to state variable
  * @return 0 on success, !0 otherwise
  */
@@ -593,14 +645,17 @@ int rtas_get_sensor(int sensor, int index, int *state)
  * On successful completion all of the parameters will be filled with
  * their respective values for the current time of day.
  *
- * @param year
- * @param month
- * @param day
- * @param hour
- * @param min
- * @param sec
- * @param nsec
- * @return 0 on success, !0 otherwise
+ * @param year assigned the year
+ * @param month assigned the month, 1-12
+ * @param day assigned the day of the month, 1-31
+ * @param hour assigned the hour, 0-23
+ * @param min assigned the minute, 0-59
+ * @param sec assigned the second, 0-59
+ * @param nsec assigned the nanoseconds, 0-999999999
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_get_time(uint32_t *year, uint32_t *month, uint32_t *day,
 		  uint32_t *hour, uint32_t *min, uint32_t *sec, uint32_t *nsec)
@@ -631,12 +686,23 @@ int rtas_get_time(uint32_t *year, uint32_t *month, uint32_t *day,
  * rtas_lpar_perftools
  * @brief Interface to the ibm,lpar-perftools rtas call
  *
- * @param subfunc
- * @param workarea additional args to the rtas call
- * @param length
- * @param sequence
- * @param seq_next
- * @return 0 on success, !0 otherwise
+ * @param subfunc subfunction to perform. The only subfunction defined by
+ *	PAPR is 1, convert a hypervisor instruction address to a method name.
+ * @param workarea work area, in/out. For subfunction 1 it holds the
+ *	address to convert on entry, and the offset from the start of the
+ *	function followed by the NUL-terminated name on return.
+ * @param length size of workarea in bytes
+ * @param sequence 1 on the first call, otherwise the seq_next value
+ *	returned by the previous call
+ * @param seq_next assigned the value to pass as sequence on the next call,
+ *	or 1 if no more calls are required
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-3 parameter error
+ *	-5 the work area was too small
+ *	-9002 the partition is not authorized to perform the function
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_lpar_perftools(int subfunc, char *workarea, unsigned int length,
 			unsigned int sequence, unsigned int *seq_next)
@@ -687,9 +753,15 @@ int rtas_lpar_perftools(int subfunc, char *workarea, unsigned int length,
  *
  * @param cfg_addr configuration address of slot to read
  * @param phbid PHB ID of the slot to read
- * @param state reference to variable to return slot state in
- * @param eeh
- * @return 0 on success, !0 otherwise
+ * @param state reference to variable to return the PE reset state in:
+ *	0 reset deactivated and not stopped, 1 reset activated, 2 MMIO and
+ *	DMA stopped, 4 DMA stopped, 5 PE unavailable
+ * @param eeh reference to variable to return the EEH capability in:
+ *	0 if EEH is not supported for cfg_addr, 1 if it is
+ * @return
+ *	0 on success
+ *	-3 parameter error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_read_slot_reset(uint32_t cfg_addr, uint64_t phbid, int *state,
 			 int *eeh)
@@ -716,7 +788,8 @@ int rtas_read_slot_reset(uint32_t cfg_addr, uint64_t phbid, int *state,
  * rtas_scan_log_dump
  * @brief Interface to the ibm,scan-log-dump rtas call
  *
- * @param buffer buffer to return scan log dump in
+ * @param buffer in/out buffer for the call, which holds the scan log dump
+ *	on return
  * @param length size of buffer
  * @return 0 on success, !0 otherwise
  */
@@ -762,12 +835,19 @@ int rtas_set_debug(int level)
 
 /**
  * rtas_set_eeh_option
- * @brief Inerface to the ibm,set-eeh-option rtas call
+ * @brief Interface to the ibm,set-eeh-option rtas call
  *
  * @param cfg_addr configuration address for slot to set eeh option on
  * @param phbid PHB ID for slot to set option on
- * @param function
- * @return 0 on success, !0 otherwise
+ * @param function 0 to disable EEH, 1 to enable EEH, 2 to release the PE
+ *	for load/store operations, 3 to release the PE for DMA operations,
+ *	4 to enable the EEH io-event interrupt, 5 to disable it
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	-3 parameter error
+ *	-7 unexpected state change
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_set_eeh_option(uint32_t cfg_addr, uint64_t phbid, int function)
 {
@@ -790,8 +870,9 @@ int rtas_set_eeh_option(uint32_t cfg_addr, uint64_t phbid, int function)
  * rtas_set_indicator
  * @brief Interface to the set-indicator rtas call
  *
- * @param indicator indicator to set
- * @param index indicator index
+ * @param indicator indicator type token (see the "Defined Indicators"
+ *	table in PAPR)
+ * @param index index of the indicator of that type
  * @param new_value value to set the indicator to
  * @return 0 on success, !0 otherwise
  */
@@ -815,10 +896,14 @@ int rtas_set_indicator(int indicator, int index, int new_value)
  * rtas_set_power_level
  * @brief Interface to the set-power-level rtas call
  *
- * @param powerdomain
- * @param level power level to set to
- * @param setlevel
- * @return 0 on success, !0 otherwise
+ * @param powerdomain token identifying the power domain, as found in the
+ *	OF device tree
+ * @param level power level to set to, 100 for full power or 0 for off
+ * @param setlevel assigned the power level that was actually set
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_set_power_level(int powerdomain, int level, int *setlevel)
 {
@@ -849,7 +934,7 @@ int rtas_set_power_level(int powerdomain, int level, int *setlevel)
  * @param hour hour to power on
  * @param min minute to power on
  * @param sec second to power on
- * @param nsec nano-second top power on
+ * @param nsec nano-second to power on
  * @return 0 on success, !0 otherwise
  */
 int rtas_set_poweron_time(uint32_t year, uint32_t month, uint32_t day,
@@ -881,7 +966,7 @@ int rtas_set_poweron_time(uint32_t year, uint32_t month, uint32_t day,
  * @param hour hour to set time to
  * @param min minute to set time to
  * @param sec second to set time to
- * @param nsec nan-second to set time to
+ * @param nsec nano-second to set time to
  * @return 0 on success, !0 otherwise
  */
 int rtas_set_time(uint32_t year, uint32_t month, uint32_t day, uint32_t hour,
@@ -906,7 +991,19 @@ int rtas_set_time(uint32_t year, uint32_t month, uint32_t day, uint32_t hour,
  * rtas_suspend_me
  * @brief Interface for ibm,suspend-me rtas call
  *
- * @return 0 on success, !0 on failure
+ * Suspends the partition. The call returns when the partition resumes.
+ *
+ * @param streamid VASI stream ID of the migration session. It is not
+ *	an argument of the PAPR call; it is consumed by the kernel's RTAS
+ *	system call handler.
+ * @return
+ *	0 the partition was suspended and has resumed
+ *	9000 the suspension was aborted
+ *	-1 hardware error
+ *	-9004 the partition is not suspendable
+ *	-9005 multiple processor threads are active
+ *	-9006 there are outstanding COP operations
+ *	or another librtas error
  */
 int rtas_suspend_me(uint64_t streamid)
 {
@@ -923,9 +1020,23 @@ int rtas_suspend_me(uint64_t streamid)
  * rtas_update_nodes
  * @brief Interface for ibm,update-nodes rtas call
  *
- * @param workarea input output work area for the rtas call
- * @param scope of call
- * @return 0 on success, !0 on failure
+ * Reports the device tree nodes that changed. When 1 is returned there
+ * are more updates to report: call again with the work area unmodified
+ * from the previous return.
+ *
+ * @param workarea work area of WORK_AREA_SIZE (4096) bytes, in/out. On
+ *	the first call for a scope its first 16 bytes are zero (see PAPR for
+ *	the format used by the device reconfiguration scope).
+ * @param scope the set of changes to report: 1 for partition migration or
+ *	hibernation, 2 for firmware activation, 3 for device reconfiguration,
+ *	or a negative value for a platform resource reassignment or
+ *	micro-checkpoint fail-over event
+ * @return
+ *	0 on success
+ *	1 more nodes were updated, call again
+ *	-1 hardware error
+ *	-3 parameter error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_update_nodes(char *workarea, unsigned int scope)
 {
@@ -959,9 +1070,20 @@ int rtas_update_nodes(char *workarea, unsigned int scope)
  * rtas_update_properties
  * @brief Interface for ibm,update-properties rtas call
  *
- * @param workarea input output work area for the rtas call
- * @param scope of call
- * @return 0 on success, !0 on failure
+ * Reports the properties that changed for one node. When 1 is returned
+ * there are more updates to report: call again with the work area
+ * unmodified from the previous return.
+ *
+ * @param workarea work area of WORK_AREA_SIZE (4096) bytes, in/out. On
+ *	the first call for a node it holds the phandle of the node followed
+ *	by zeroes.
+ * @param scope the set of changes to report, as for rtas_update_nodes()
+ * @return
+ *	0 on success
+ *	1 more properties were updated, call again
+ *	-1 hardware error
+ *	-3 parameter error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_update_properties(char *workarea, unsigned int scope)
 {

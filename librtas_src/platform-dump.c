@@ -24,17 +24,9 @@
 #include "librtas.h"
 #include "papr-platform-dump.h"
 
-/**
- * rtas_platform_dump
- * Interface to the ibm,platform-dump rtas call
- *
- * @param dump_tag
- * @param sequence
- * @param buffer buffer to write dump to
- * @param length buffer length
- * @param next_seq
- * @param bytes_ret
- * @return 0 on success, !0 othwerwise
+/*
+ * Implementation of rtas_platform_dump() using the ibm,platform-dump
+ * rtas call directly.
  */
 static int platform_dump_user(uint64_t dump_tag, uint64_t sequence,
 			      void *buffer, size_t length, uint64_t *seq_next,
@@ -200,15 +192,33 @@ static void platform_dump_fn_setup(void)
 
 /**
  * rtas_platform_dump
- * Interface to the ibm,platform-dump rtas call
+ * @brief Interface to the ibm,platform-dump rtas call
  *
- * @param dump_tag
- * @param sequence
- * @param buffer buffer to write dump to
- * @param length buffer length
- * @param next_seq
- * @param bytes_ret
- * @return 0 on success, !0 othwerwise
+ * Retrieves a platform dump. A complete retrieval may take several calls:
+ * start with a sequence of 0, then pass the value returned in seq_next as
+ * sequence on each following call while 1 is returned. Once the dump is
+ * complete, call again with a NULL buffer to tell the platform that
+ * processing of the dump is finished.
+ *
+ * When /dev/papr-platform-dump is available it is used instead of the RTAS
+ * call. In that case seq_next is a file descriptor, which must be passed
+ * back as sequence unchanged.
+ *
+ * @param dump_tag identifies the dump, as reported by an event-scan error
+ *	log with an event type of "Dump Notification"
+ * @param sequence 0 on the first call, otherwise the seq_next value
+ *	returned by the previous call
+ * @param buffer buffer the dump data is returned in, or NULL to signal
+ *	that processing of the dump is complete
+ * @param length size of buffer in bytes (at least 1024)
+ * @param seq_next assigned the value to pass as sequence on the next call
+ * @param bytes_ret assigned the number of valid bytes returned in buffer
+ * @return
+ *	0 the dump is complete
+ *	1 continue the dump, call again
+ *	-1 hardware error
+ *	-9002 not authorized, discard any data already acquired
+ *	or an error from librtas such as RTAS_PERM
  */
 int rtas_platform_dump(uint64_t dump_tag, uint64_t sequence, void *buffer,
 			size_t length, uint64_t *seq_next, uint64_t *bytes_ret)

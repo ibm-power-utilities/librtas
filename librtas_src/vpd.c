@@ -179,13 +179,32 @@ static void get_vpd_fn_setup(void)
  * rtas_get_vpd
  * @brief Interface to the ibm,get-vpd rtas call
  *
- * @param loc_code location code
- * @param workarea additional args to rtas call
- * @param size
- * @param sequence
- * @param seq_next
- * @param bytes_ret
- * @return 0 on success, !0 otherwise
+ * Retrieves vital product data (VPD). A complete retrieval may take
+ * several calls: start with a sequence of 1, then pass the value returned
+ * in seq_next as sequence on each following call while 1 is returned.
+ * Concatenating the data returned by each call gives the same format as
+ * the "ibm,vpd" property of the OF device tree.
+ *
+ * When /dev/papr-vpd is available it is used instead of the RTAS call. In
+ * that case seq_next is a file descriptor, which must be passed back
+ * as sequence unchanged, and which is closed once the retrieval completes.
+ *
+ * @param loc_code location code of the FRU to return VPD for, or NULL to
+ *	return the VPD for all location codes
+ * @param workarea buffer the VPD is returned in
+ * @param size size of workarea in bytes
+ * @param sequence 1 on the first call, otherwise the seq_next value
+ *	returned by the previous call
+ * @param seq_next assigned the value to pass as sequence on the next call,
+ *	or 1 if no more calls are required
+ * @param bytes_ret assigned the number of valid bytes returned in workarea
+ * @return
+ *	0 the VPD is complete
+ *	1 more data is available, call again
+ *	-1 hardware error
+ *	-3 parameter error
+ *	-4 the VPD changed, start again with a sequence of 1
+ *	or an error from librtas such as RTAS_PERM
  */
 int rtas_get_vpd(char *loc_code, char *workarea, size_t size,
 		 unsigned int sequence, unsigned int *seq_next,
