@@ -1010,6 +1010,10 @@ int rtas_suspend_me(uint64_t streamid)
 {
 	int rc, status;
 
+	rc = sanity_check();
+	if (rc)
+		return rc;
+
 	rc = rtas_call("ibm,suspend-me", 2, 1, htobe32(BITS32_HI(streamid)),
 		       htobe32(BITS32_LO(streamid)), &status);
 
