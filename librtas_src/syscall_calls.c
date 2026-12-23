@@ -373,7 +373,10 @@ int rtas_delay_timeout(uint64_t timeout_ms)
  * @brief Interface for display-character rtas call
  *
  * @param c character to display
- * @return 0 on success, !0 otherwise
+ * @return
+ *	0 on success
+ *	-1 hardware error
+ *	or another librtas error such as RTAS_PERM
  */
 int rtas_display_char(char c)
 {
