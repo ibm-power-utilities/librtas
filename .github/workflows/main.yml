@@ -34,7 +34,7 @@ jobs:
           - cc: gcc
             cflags: '-Werror'
           - cc: clang
-            cflags: '-Wall'
+            cflags: '-Wall -Werror'
           # Alpine has no libabigail and no musl ABI baseline.
           - image: docker.io/alpine:latest
             arg: --no-abi-check
@@ -50,7 +50,7 @@ jobs:
     - name: Build and test
       run: |
         set -eux
-        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --emulate=${{ matrix.arch }} --cflags=${{ matrix.cflags }} ${{ matrix.arg }} --no-distcheck
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --emulate=${{ matrix.arch }} --cflags='${{ matrix.cflags }}' ${{ matrix.arg }} --no-distcheck
 
   native-builds:
     runs-on: ubuntu-26.04
@@ -62,6 +62,9 @@ jobs:
           - docker.io/fedora:rawhide
           - docker.io/fedora:latest
         cc: [gcc, clang]
+        include:
+          - cc: clang
+            cflags: '-Wall -Werror'
 #        include:
 #          - cc: gcc
 #            cflags:
