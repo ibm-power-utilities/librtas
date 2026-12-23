@@ -383,7 +383,8 @@ int rtas_display_char(char c)
 	if (rc)
 		return rc;
 
-	rc = rtas_call("display-character", 1, 1, c, &status);
+	rc = rtas_call("display-character", 1, 1,
+		       htobe32((unsigned char)c), &status);
 
 	dbg("(%d) = %d\n", c, rc ? rc : status);
 	return rc ? rc : status;
