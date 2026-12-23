@@ -46,7 +46,7 @@ get_vpd_syscall_fallback(const char *loc_code, char *workarea, size_t size,
 	if (rc)
 		return rc;
 
-	kernbuf = rmobuf + WORK_AREA_SIZE;
+	kernbuf = (char *)rmobuf + WORK_AREA_SIZE;
 	kernbuf_pa = rmo_pa + WORK_AREA_SIZE;
 	locbuf = rmobuf;
 	loc_pa = rmo_pa;

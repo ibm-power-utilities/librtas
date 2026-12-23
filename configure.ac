@@ -31,11 +31,16 @@ AC_DEFUN([LIBRTAS_SET_FLAGS], [
     # on unrecognized -W flags, so run the tests with -Werror.
     AX_APPEND_COMPILE_FLAGS([         \
         -Wall                         \
+        -Wcast-qual                   \
         -Wextra                       \
         -Wformat-signedness           \
         -Wformat=2                    \
         -Wno-unused-parameter         \
+        -Wpointer-arith               \
+        -Wshadow                      \
         -Wsign-compare                \
+        -Wstrict-prototypes           \
+        -Wundef                       \
     ], [cc_warn_flags], [-Werror])
     AC_LANG_POP
     AC_SUBST([cc_opt_flags])

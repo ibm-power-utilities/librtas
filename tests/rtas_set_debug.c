@@ -42,7 +42,7 @@ define_test_fn(8)
 define_test_fn(9)
 define_test_fn(10)
 
-int main()
+int main(void)
 {
 	const struct CMUnitTest tests[] = {
 		cmocka_unit_test(test_fn_name(0)),
