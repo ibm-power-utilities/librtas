@@ -463,7 +463,7 @@ struct rtas_epow_scn * rtas_get_epow_scn(struct rtas_event *);
 struct rtas_io_scn * rtas_get_io_scn(struct rtas_event *);
 
 struct rtas_cpu_scn * rtas_get_cpu_scn(struct rtas_event *);
-struct rtas_ibm_diag_scn * rtas_get_ibmdiag_scn(struct rtas_event *);
+struct rtas_ibm_diag_scn * rtas_get_ibm_diag_scn(struct rtas_event *);
 struct rtas_mem_scn * rtas_get_mem_scn(struct rtas_event *);
 struct rtas_post_scn * rtas_get_post_scn(struct rtas_event *);
 struct rtas_ibmsp_scn * rtas_get_ibm_sp_scn(struct rtas_event *);
