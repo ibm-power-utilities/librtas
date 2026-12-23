@@ -721,7 +721,7 @@ int rtas_lpar_perftools(int subfunc, char *workarea, unsigned int length,
 	if (rc)
 		return rc;
 
-	memcpy(kernbuf, workarea, WORK_AREA_SIZE);
+	memcpy(kernbuf, workarea, length);
 
 	*seq_next = htobe32(sequence);
 	do {
