@@ -23,7 +23,9 @@
 #ifndef LIBRTAS_INTERNAL_H
 #define LIBRTAS_INTERNAL_H
 
+#include <stdarg.h>
 #include <stdint.h>
+#include <stdio.h>
 
 #define WORK_AREA_SIZE 4096
 #define MAX_ARGS 16
@@ -63,10 +65,22 @@ int rtas_call(const char *name, int ninputs, int nrets, ...);
 
 extern int dbg_lvl;
 
-#define dbg(_fmt, _args...)						  \
-	do {								  \
-		if (dbg_lvl > 0)					  \
-			printf("librtas %s(): " _fmt, __func__, ##_args); \
+static inline __attribute__((format(printf, 2, 3)))
+void rtas_dbg(const char *func, const char *fmt, ...)
+{
+	va_list ap;
+
+	printf("librtas %s(): ", func);
+	va_start(ap, fmt);
+	vprintf(fmt, ap);
+	va_end(ap);
+}
+
+/* Test dbg_lvl here so arguments are only evaluated when debugging is on. */
+#define dbg(...)							\
+	do {								\
+		if (dbg_lvl > 0)					\
+			rtas_dbg(__func__, __VA_ARGS__);		\
 	} while (0)
 
 #endif /* LIBRTAS_INTERNAL_H */
