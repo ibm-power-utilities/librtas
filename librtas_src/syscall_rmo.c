@@ -139,7 +139,6 @@ static uint64_t get_bits(short lobit, short hibit, uint64_t mask)
  * @param hibit
  * @param value
  * @param mask
- * @return 0 on success, !0 otherwise
  */
 static void set_bits(short lobit, short hibit, uint64_t value,
 			    uint64_t *mask)

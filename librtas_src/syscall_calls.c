@@ -159,9 +159,11 @@ static int rtas_syscall(struct rtas_args *args)
  * Variable argument list consists of inputs followed by
  * pointers to outputs.
  *
- * @param token
+ * @param delay_handling nonzero to retry busy and extended delay statuses
+ * @param token RTAS token of the call
  * @param ninputs number of inputs
- * @param nret number of return variables
+ * @param nrets number of return variables
+ * @param ap variable arguments, inputs followed by pointers to outputs
  * @return 0 on success, !0 otherwise
  */
 static int _rtas_call(int delay_handling, int token, int ninputs,
