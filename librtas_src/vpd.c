@@ -198,13 +198,12 @@ static void get_vpd_fn_setup(void)
  * @param seq_next assigned the value to pass as sequence on the next call,
  *	or 1 if no more calls are required
  * @param bytes_ret assigned the number of valid bytes returned in workarea
- * @return
- *	0 the VPD is complete
- *	1 more data is available, call again
- *	-1 hardware error
- *	-3 parameter error
- *	-4 the VPD changed, start again with a sequence of 1
- *	or an error from librtas such as RTAS_PERM
+ * @retval 0 the VPD is complete
+ * @retval 1 more data is available, call again
+ * @retval -1 hardware error
+ * @retval -3 parameter error
+ * @retval -4 the VPD changed, start again with a sequence of 1
+ * @retval other an error from librtas such as RTAS_PERM
  */
 int rtas_get_vpd(char *loc_code, char *workarea, size_t size,
 		 unsigned int sequence, unsigned int *seq_next,

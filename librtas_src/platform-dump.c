@@ -213,12 +213,11 @@ static void platform_dump_fn_setup(void)
  * @param length size of buffer in bytes (at least 1024)
  * @param seq_next assigned the value to pass as sequence on the next call
  * @param bytes_ret assigned the number of valid bytes returned in buffer
- * @return
- *	0 the dump is complete
- *	1 continue the dump, call again
- *	-1 hardware error
- *	-9002 not authorized, discard any data already acquired
- *	or an error from librtas such as RTAS_PERM
+ * @retval 0 the dump is complete
+ * @retval 1 continue the dump, call again
+ * @retval -1 hardware error
+ * @retval -9002 not authorized, discard any data already acquired
+ * @retval other an error from librtas such as RTAS_PERM
  */
 int rtas_platform_dump(uint64_t dump_tag, uint64_t sequence, void *buffer,
 			size_t length, uint64_t *seq_next, uint64_t *bytes_ret)

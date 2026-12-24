@@ -203,12 +203,11 @@ static void phy_attestation_fn_setup(void)
  *	call, or 1 if no more calls are required
  * @param work_area_bytes on entry the number of valid bytes in workarea
  *	(at most 4096), on return the number of valid bytes returned
- * @return
- *	0 the data is complete
- *	1 more data is available, call again
- *	RTAS_IO_ASSERT work_area_bytes is 0 or too large, or the firmware
- *		returned more data than fits in workarea
- *	or another RTAS status or librtas error
+ * @retval 0 the data is complete
+ * @retval 1 more data is available, call again
+ * @retval RTAS_IO_ASSERT work_area_bytes is 0 or too large, or the firmware
+ *     returned more data than fits in workarea
+ * @retval other another RTAS status or librtas error
  */
 int rtas_physical_attestation(char *workarea, int seq_num, int *next_seq_num,
 				int *work_area_bytes)

@@ -58,10 +58,9 @@ int sanity_check(void)
  *
  * @param status
  * @param elapsed
- * @return
- *	0 		if the status isn't delay-related
- *	CALL_AGAIN	if the status is delay related
- *	RTAS_TIMEOUT if the requested timeout has been exceeded
+ * @retval 0 if the status isn't delay-related
+ * @retval CALL_AGAIN if the status is delay related
+ * @retval RTAS_TIMEOUT if the requested timeout has been exceeded
  */
 __attribute__((visibility("hidden")))
 unsigned int handle_delay(int status, uint64_t * elapsed)
@@ -279,19 +278,18 @@ int rtas_activate_firmware(void)
  * return. Busy and extended delay statuses are handled internally.
  *
  * @param workarea work area of WORK_AREA_SIZE (4096) bytes, in/out
- * @return
- *	0 configuration complete
- *	1 next sibling, call again
- *	2 next child, call again
- *	3 next property, call again
- *	4 previous parent, call again
- *	-1 hardware error
- *	-9001 the DR entity cannot be supported in this system
- *	-9002 the DR entity cannot be supported in this connector
- *	-9003 the connector is unusable, available for exchange or available
- *		for recovery
- *	RTAS_TIMEOUT the timeout set by rtas_delay_timeout() was exceeded
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 configuration complete
+ * @retval 1 next sibling, call again
+ * @retval 2 next child, call again
+ * @retval 3 next property, call again
+ * @retval 4 previous parent, call again
+ * @retval -1 hardware error
+ * @retval -9001 the DR entity cannot be supported in this system
+ * @retval -9002 the DR entity cannot be supported in this connector
+ * @retval -9003 the connector is unusable, available for exchange or
+ *     available for recovery
+ * @retval RTAS_TIMEOUT the timeout set by rtas_delay_timeout() was exceeded
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_cfg_connector(char *workarea)
 {
@@ -373,10 +371,9 @@ int rtas_delay_timeout(uint64_t timeout_ms)
  * @brief Interface for display-character rtas call
  *
  * @param c character to display
- * @return
- *	0 on success
- *	-1 hardware error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_display_char(char c)
 {
@@ -437,12 +434,11 @@ int rtas_display_msg(char *buf)
  * @param otoken open token returned by rtas_errinjct_open()
  * @param workarea buffer of 1024 bytes holding the error specific arguments,
  *	in/out
- * @return
- *	0 on success
- *	-1 hardware error
- *	-3 argument error
- *	-4 the facility is not open, or was not opened by the caller
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -3 argument error
+ * @retval -4 the facility is not open, or was not opened by the caller
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_errinjct(int etoken, int otoken, char *workarea)
 {
@@ -477,11 +473,10 @@ int rtas_errinjct(int etoken, int otoken, char *workarea)
  * @brief Interface to close the ibm,errinjct facility
  *
  * @param otoken open token returned by rtas_errinjct_open()
- * @return
- *	0 on success
- *	-1 hardware error
- *	-4 the facility is not open, or was not opened by the caller
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -4 the facility is not open, or was not opened by the caller
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_errinjct_close(int otoken)
 {
@@ -506,12 +501,11 @@ int rtas_errinjct_close(int otoken)
  *
  * @param otoken assigned the open token to pass to rtas_errinjct() and
  *	rtas_errinjct_close()
- * @return
- *	0 on success
- *	-1 hardware error
- *	-4 the facility is already open
- *	-5 error injection is not enabled
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -4 the facility is already open
+ * @retval -5 error injection is not enabled
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_errinjct_open(int *otoken)
 {
@@ -548,10 +542,9 @@ int rtas_errinjct_open(int *otoken)
  * @param info assigned the result. For a func of 0 it is the PE
  *	configuration address. For a func of 1 it is 0 if config_addr is not
  *	in a PE, 1 if the PE is not shared or 2 if the PE is shared.
- * @return
- *	0 on success
- *	-3 parameter error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -3 parameter error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_get_config_addr_info2(uint32_t config_addr, uint64_t phb_id,
 			       uint32_t func, uint32_t *info)
@@ -585,11 +578,10 @@ int rtas_get_config_addr_info2(uint32_t config_addr, uint64_t phb_id,
  *	OF device tree
  * @param level reference to the power level variable. A level of 100 is
  *	full power and 0 is off.
- * @return
- *	0 on success
- *	-1 hardware error
- *	-3 the current level cannot be determined
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -3 the current level cannot be determined
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_get_power_level(int powerdomain, int *level)
 {
@@ -656,10 +648,9 @@ int rtas_get_sensor(int sensor, int index, int *state)
  * @param min assigned the minute, 0-59
  * @param sec assigned the second, 0-59
  * @param nsec assigned the nanoseconds, 0-999999999
- * @return
- *	0 on success
- *	-1 hardware error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_get_time(uint32_t *year, uint32_t *month, uint32_t *day,
 		  uint32_t *hour, uint32_t *min, uint32_t *sec, uint32_t *nsec)
@@ -700,13 +691,12 @@ int rtas_get_time(uint32_t *year, uint32_t *month, uint32_t *day,
  *	returned by the previous call
  * @param seq_next assigned the value to pass as sequence on the next call,
  *	or 1 if no more calls are required
- * @return
- *	0 on success
- *	-1 hardware error
- *	-3 parameter error
- *	-5 the work area was too small
- *	-9002 the partition is not authorized to perform the function
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -3 parameter error
+ * @retval -5 the work area was too small
+ * @retval -9002 the partition is not authorized to perform the function
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_lpar_perftools(int subfunc, char *workarea, unsigned int length,
 			unsigned int sequence, unsigned int *seq_next)
@@ -762,10 +752,9 @@ int rtas_lpar_perftools(int subfunc, char *workarea, unsigned int length,
  *	DMA stopped, 4 DMA stopped, 5 PE unavailable
  * @param eeh reference to variable to return the EEH capability in:
  *	0 if EEH is not supported for cfg_addr, 1 if it is
- * @return
- *	0 on success
- *	-3 parameter error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -3 parameter error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_read_slot_reset(uint32_t cfg_addr, uint64_t phbid, int *state,
 			 int *eeh)
@@ -846,12 +835,11 @@ int rtas_set_debug(int level)
  * @param function 0 to disable EEH, 1 to enable EEH, 2 to release the PE
  *	for load/store operations, 3 to release the PE for DMA operations,
  *	4 to enable the EEH io-event interrupt, 5 to disable it
- * @return
- *	0 on success
- *	-1 hardware error
- *	-3 parameter error
- *	-7 unexpected state change
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval -3 parameter error
+ * @retval -7 unexpected state change
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_set_eeh_option(uint32_t cfg_addr, uint64_t phbid, int function)
 {
@@ -904,10 +892,9 @@ int rtas_set_indicator(int indicator, int index, int new_value)
  *	OF device tree
  * @param level power level to set to, 100 for full power or 0 for off
  * @param setlevel assigned the power level that was actually set
- * @return
- *	0 on success
- *	-1 hardware error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval -1 hardware error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_set_power_level(int powerdomain, int level, int *setlevel)
 {
@@ -1000,14 +987,13 @@ int rtas_set_time(uint32_t year, uint32_t month, uint32_t day, uint32_t hour,
  * @param streamid VASI stream ID of the migration session. It is not
  *	an argument of the PAPR call; it is consumed by the kernel's RTAS
  *	system call handler.
- * @return
- *	0 the partition was suspended and has resumed
- *	9000 the suspension was aborted
- *	-1 hardware error
- *	-9004 the partition is not suspendable
- *	-9005 multiple processor threads are active
- *	-9006 there are outstanding COP operations
- *	or another librtas error
+ * @retval 0 the partition was suspended and has resumed
+ * @retval 9000 the suspension was aborted
+ * @retval -1 hardware error
+ * @retval -9004 the partition is not suspendable
+ * @retval -9005 multiple processor threads are active
+ * @retval -9006 there are outstanding COP operations
+ * @retval other another librtas error
  */
 int rtas_suspend_me(uint64_t streamid)
 {
@@ -1039,12 +1025,11 @@ int rtas_suspend_me(uint64_t streamid)
  *	hibernation, 2 for firmware activation, 3 for device reconfiguration,
  *	or a negative value for a platform resource reassignment or
  *	micro-checkpoint fail-over event
- * @return
- *	0 on success
- *	1 more nodes were updated, call again
- *	-1 hardware error
- *	-3 parameter error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval 1 more nodes were updated, call again
+ * @retval -1 hardware error
+ * @retval -3 parameter error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_update_nodes(char *workarea, unsigned int scope)
 {
@@ -1086,12 +1071,11 @@ int rtas_update_nodes(char *workarea, unsigned int scope)
  *	the first call for a node it holds the phandle of the node followed
  *	by zeroes.
  * @param scope the set of changes to report, as for rtas_update_nodes()
- * @return
- *	0 on success
- *	1 more properties were updated, call again
- *	-1 hardware error
- *	-3 parameter error
- *	or another librtas error such as RTAS_PERM
+ * @retval 0 on success
+ * @retval 1 more properties were updated, call again
+ * @retval -1 hardware error
+ * @retval -3 parameter error
+ * @retval other another librtas error such as RTAS_PERM
  */
 int rtas_update_properties(char *workarea, unsigned int scope)
 {
