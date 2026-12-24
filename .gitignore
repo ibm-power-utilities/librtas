@@ -19,6 +19,8 @@
 /m4/ltversion.m4
 /stamp-h1
 /test-suite.log
+/doc/librtas/
+/doc/librtasevent/
 
 # Build outputs that appear in subdirectories
 *.la

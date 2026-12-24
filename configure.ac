@@ -50,6 +50,7 @@ AC_DEFUN([LIBRTAS_SET_FLAGS], [
 LIBRTAS_SET_FLAGS
 
 AC_CHECK_PROGS([cmd_abidiff], [abidiff])
+AC_CHECK_PROGS([cmd_doxygen], [doxygen])
 
 LT_INIT
 LT_LANG([C])

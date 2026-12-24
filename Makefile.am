@@ -120,3 +120,35 @@ librtasevent-abi-check: librtasevent.la
 		printf "librtasevent ABI check skipped, %s not present\n" $(librtasevent_abi_xml) ; \
 	fi
  endif # cmd_abidiff
+
+# API documentation (not part of "all"). Doxygen is run from $(srcdir)
+# because the configs use relative paths, and the output is redirected to the
+# build directory so the source tree is never written to. Pass
+# doxygen_warn_as_error=YES to fail on any Doxygen warning.
+ ifdef cmd_doxygen
+doxygen_warn_as_error = NO
+.PHONY: doc librtas-doc librtasevent-doc
+doc: librtas-doc librtasevent-doc
+librtas-doc:
+	$(MKDIR_P) $(abs_builddir)/doc/librtas
+	cd $(srcdir) && { cat doc/doxygen.rtas ; \
+		printf 'OUTPUT_DIRECTORY = %s\nWARN_AS_ERROR = %s\n' \
+			$(abs_builddir)/doc/librtas $(doxygen_warn_as_error) ; \
+		} | $(cmd_doxygen) -
+librtasevent-doc:
+	$(MKDIR_P) $(abs_builddir)/doc/librtasevent
+	cd $(srcdir) && { cat doc/doxygen.rtasevent ; \
+		printf 'OUTPUT_DIRECTORY = %s\nWARN_AS_ERROR = %s\n' \
+			$(abs_builddir)/doc/librtasevent $(doxygen_warn_as_error) ; \
+		} | $(cmd_doxygen) -
+ else
+# "doc" is also a directory in $(srcdir), so without this rule make would
+# report it as up to date and silently do nothing.
+.PHONY: doc
+doc:
+	@echo "doxygen was not found by configure, cannot build the documentation" >&2 ; \
+	exit 1
+ endif # cmd_doxygen
+
+clean-local:
+	rm -rf $(builddir)/doc/librtas $(builddir)/doc/librtasevent
