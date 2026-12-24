@@ -63,16 +63,12 @@ jobs:
           - docker.io/fedora:latest
         cc: [gcc, clang]
         include:
+          # Sanitizers run on native x86_64 only; ASan is unreliable under
+          # QEMU user-mode emulation.
+          - cc: gcc
+            cflags: '-Werror -Og -fsanitize=address -fsanitize=undefined'
           - cc: clang
-            cflags: '-Wall -Werror'
-#        include:
-#          - cc: gcc
-#            cflags:
-#              - '-Werror'
-#              - '-Werror -Og -fsanitize=address -fsanitize=undefined'
-#          - cc: clang
-#            cflags:
-#              - '-Wall -Og -fsanitize=address -fsanitize=undefined'
+            cflags: '-Wall -Werror -Og -fsanitize=address -fsanitize=undefined'
     steps:
     - uses: actions/checkout@v7
     - name: Register problem matchers
