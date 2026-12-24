@@ -106,3 +106,24 @@ jobs:
       run: |
         set -eux
         tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.build.cc_cmd }} --cflags='-Werror' --install ${{ matrix.build.cc_pkg }} --install ${{ matrix.build.libc_pkg }} --no-tests --no-distcheck
+
+  docs:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - name: Register problem matchers
+      run: |
+        echo "::add-matcher::.github/problem-matchers/compiler-source.json"
+    - name: Install tools
+      run: |
+        sudo apt-get update -qy
+        sudo apt-get install -y --no-install-recommends autoconf automake libtool doxygen
+    - name: Build documentation
+      run: |
+        set -eux
+        autoreconf --install -Wall
+        mkdir /tmp/build
+        cd /tmp/build
+        ${GITHUB_WORKSPACE}/configure
+        make doc doxygen_warn_as_error=YES
