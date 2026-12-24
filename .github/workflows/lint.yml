@@ -1,0 +1,24 @@
+name: lint
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editorconfig:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install editorconfig-checker
+      run: |
+        set -eux
+        python3 -m venv "${RUNNER_TEMP}/venv"
+        "${RUNNER_TEMP}/venv/bin/pip" install --quiet editorconfig-checker==3.11.1
+    - name: Check .editorconfig compliance
+      run: |
+        "${RUNNER_TEMP}/venv/bin/ec" -format github-actions
