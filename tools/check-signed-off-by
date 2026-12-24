@@ -1,0 +1,37 @@
+#!/bin/bash
+#
+# Check that every non-merge commit in a range has a Signed-off-by trailer.
+#
+# Usage: check-signed-off-by [BASE [HEAD]]
+#
+# Checks the commits reachable from HEAD (default: HEAD) but not from BASE.
+# If BASE is empty, all zeros (a new branch), or not a commit in this
+# repository (for example the old tip of a force-pushed branch), the commits
+# that are not yet in origin/next are checked instead. Needs enough history
+# to contain both ends of the range, e.g. actions/checkout with
+# "fetch-depth: 0".
+
+set -eu
+
+base="${1:-}"
+head="${2:-HEAD}"
+
+if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+	base="origin/next"
+	echo "No usable base commit, checking commits not in ${base}"
+fi
+
+status=0
+count=0
+for commit in $(git rev-list --no-merges "${base}..${head}"); do
+	count=$((count + 1))
+	if ! git show -s --format=%B "${commit}" | git interpret-trailers --parse |
+	     grep -Eq '^Signed-off-by: .+ <[^<>@ ]+@[^<>@ ]+>$'; then
+		echo "error: ${commit} has no valid Signed-off-by:" \
+		     "$(git show -s --format=%s "${commit}")"
+		status=1
+	fi
+done
+
+echo "Checked ${count} commit(s) in ${base}..${head}"
+exit "${status}"

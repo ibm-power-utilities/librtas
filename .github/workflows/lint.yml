@@ -22,3 +22,18 @@ jobs:
     - name: Check .editorconfig compliance
       run: |
         "${RUNNER_TEMP}/venv/bin/ec" -format github-actions
+
+  signed-off-by:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        # The range to check needs history, not just the tip commit.
+        fetch-depth: 0
+    - name: Check Signed-off-by
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+      run: |
+        tools/check-signed-off-by "${BASE}" "${HEAD}"
