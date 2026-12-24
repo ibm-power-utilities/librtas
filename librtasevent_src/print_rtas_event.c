@@ -385,7 +385,7 @@ int rtas_print(char *fmt, ...)
  * @brief print the contents of the specified rtas event section
  *
  * @param stream output stream to write to
- * @param res rtas_event_scn pointer to print
+ * @param shdr rtas_event_scn pointer to print
  * @param verbosity verbose level for output
  * @return number of bytes written
  */
@@ -468,7 +468,7 @@ rtas_get_event_hdr_scn(struct rtas_event *re)
  * print_re_hdr_scn
  * @brief Print the contents of an RTAS main event header
  *
- * @param res rtas_event_scn pointer for main RTAS event header
+ * @param shdr rtas_event_scn pointer for main RTAS event header
  * @param verbosity verbose level for output
  * @return number of bytes written
  */
@@ -534,7 +534,7 @@ rtas_get_event_exthdr_scn(struct rtas_event *re)
  * print_re_exthdr_scn
  * @brief print the contents of the RTAS extended header section
  *
- * @param res rtas_event_scn pointer for the extended header
+ * @param shdr rtas_event_scn pointer for the extended header
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

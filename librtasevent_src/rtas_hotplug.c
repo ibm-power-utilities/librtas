@@ -94,7 +94,7 @@ static char *hotplug_ids[] = {"", "DRC Name", "DRC Index", "Count"};
  * print_re_hotplug_scn
  * @brief Print the contents of a version 6 Hotplug section
  *
- * @param res rtas_event_scn pointer for Hotplug section
+ * @param shdr rtas_event_scn pointer for Hotplug section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

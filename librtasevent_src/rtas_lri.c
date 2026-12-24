@@ -79,7 +79,7 @@ rtas_get_lri_scn(struct rtas_event *re)
  * print_re_lriscn
  * @brief print the contents of a LRI section
  *
- * @param res rtas_event_scn pointer for lri section
+ * @param shdr rtas_event_scn pointer for lri section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

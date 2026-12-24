@@ -87,7 +87,7 @@ rtas_get_epow_scn(struct rtas_event *re)
  * print_v4_epow
  * @brief print the contents of a pre-version 6 EPOW section
  *
- * @param res rtas_event_scn pointer for epow section
+ * @param shdr rtas_event_scn pointer for epow section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -149,7 +149,7 @@ print_v4_epow(struct scn_header *shdr, int verbosity)
  * print_v6_epow
  * @brief print the contents of a RTAS version 6 EPOW section
  *
- * @param res rtas_event_scn pointer for epow section
+ * @param shdr rtas_event_scn pointer for epow section
  * @param verbosity verbose level of output
  * @return number of bytes written 
  */
@@ -204,7 +204,7 @@ print_v6_epow(struct scn_header *shdr, int verbosity)
  * print_re_epow_scn
  * @brief print the contents of a RTAS EPOW section
  *
- * @param res rtas_event_scn pointer to epow section
+ * @param shdr rtas_event_scn pointer to epow section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

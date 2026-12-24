@@ -189,7 +189,6 @@ void parse_fru_scn(struct rtas_event *re, struct rtas_fru_scn *fru,
  * @brief parse a version 6 rtas SRC section
  *
  * @param re rtas_event pointer
- * @param src_start pointer to beginning of SRC section
  * @return 0 on success, !0 on failure
  */
 int
@@ -394,7 +393,7 @@ print_fru_priority(char priority)
 
 /**
  * print_fru_id_scn
- * @bried print the contents of a FRU Identity substructure
+ * @brief print the contents of a FRU Identity substructure
  *
  * @param fruhdr pointer to the fru_hdr of the FRU ID section to print
  * @param verbosity verbose level
@@ -472,7 +471,7 @@ print_fru_id_scn(struct rtas_fru_hdr *fruhdr, int verbosity)
 
 /**
  * print_fru_pe_scn
- * @bried print the contents of a FRU Power Enclosure substructure
+ * @brief print the contents of a FRU Power Enclosure substructure
  *
  * @param fruhdr pointer to the fru_hdr of the FRU PE section to print
  * @param verbosity verbose level
@@ -498,7 +497,7 @@ print_fru_pe_scn(struct rtas_fru_hdr *fruhdr, int verbosity)
 
 /**
  * print_fru_mr_scn
- * @bried print the contents of a FRU Manufacturing Replaceable substructure
+ * @brief print the contents of a FRU Manufacturing Replaceable substructure
  *
  * @param fruhdr pointer to the fru_hdr of the FRU MR section to print
  * @param verbosity verbose level
@@ -530,7 +529,7 @@ print_fru_mr_scn(struct rtas_fru_hdr *fruhdr, int verbosity)
  * print_re_fru_scn
  * @brief print the contents of an FRU section
  *
- * @param res rtas_event_scn pointer for a fru section
+ * @param fru rtas_event_scn pointer for a fru section
  * @param verbosity verbose level of output
  * @param count current fru section number that we are printing
  * @return number of bytes written
@@ -614,7 +613,7 @@ print_src_refcode(struct rtas_src_scn *src)
  * print_re_src_scn
  * @brief print the contents of a SRC section
  *
- * @param res rtas_event_scn pointer for SRC section
+ * @param shdr rtas_event_scn pointer for SRC section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

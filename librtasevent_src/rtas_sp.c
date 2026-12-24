@@ -70,7 +70,7 @@ rtas_get_ibm_sp_scn(struct rtas_event *re)
  * print_re_ibmsp_scn
  * @brief print the contents of a RTAS Service Processor section
  *
- * @param res rtas_evnt_scn pointer for IBM SP section
+ * @param shdr rtas_evnt_scn pointer for IBM SP section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

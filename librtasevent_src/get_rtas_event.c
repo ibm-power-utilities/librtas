@@ -156,7 +156,7 @@ add_re_scn(struct rtas_event *re, void *scn, int scn_id)
  * re_scn_id
  * @brief Convert the two character section id into an internal identifier
  *
- * @param shdr rtas_v6_hdr pointer
+ * @param v6hdr rtas_v6_hdr pointer
  * @return section identifier on success, -1 on failure
  */
 int
@@ -186,7 +186,7 @@ re_scn_id(struct rtas_v6_hdr_raw *v6hdr)
  * _get_re_scn
  * @brief the real work for retreiving rtas event sections
  *
- * @param res rtas_event_scn pointer at which to start search
+ * @param scn_hdr rtas_event_scn pointer at which to start search
  * @param scn_id section id to search for
  * @return rtas_event_scn on success, NULL on failure
  */

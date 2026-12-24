@@ -120,7 +120,7 @@ update_os_id_scn(struct rtas_event *re, const char *id)
  * print_v6_dump_scn
  * @brief Print the contents of a version 6 dump locator section
  *
- * @param res rtas_event_scn pointer for dump locator section
+ * @param shdr rtas_event_scn pointer for dump locator section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

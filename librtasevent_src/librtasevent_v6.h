@@ -275,7 +275,7 @@ struct rtas_lri_scn_raw {
 
 /**
  * @struct rtas_fru_hdr
- * @breif data that appears at the beginning of every FRU section
+ * @brief data that appears at the beginning of every FRU section
  */
 struct rtas_fru_hdr {
     struct rtas_fru_hdr *next;
@@ -295,7 +295,7 @@ struct rtas_fru_hdr_raw {
 
 /**
  * @struct rtas_fru_id_scn
- * @breif Contents of the FRU Identity Substructure
+ * @brief Contents of the FRU Identity Substructure
  */
 struct rtas_fru_id_scn {
     struct rtas_fru_hdr fruhdr;

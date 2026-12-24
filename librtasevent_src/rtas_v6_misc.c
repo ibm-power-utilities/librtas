@@ -71,7 +71,7 @@ void parse_v6_hdr(struct rtas_v6_hdr *v6hdr, struct rtas_v6_hdr_raw *rawv6)
  * @brief print the generic version 6 section header
  *
  * @param name section name
- * @param shdr rtas_v6_scn_hdr pointer
+ * @param v6hdr rtas_v6_scn_hdr pointer
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -159,7 +159,7 @@ rtas_get_priv_hdr_scn(struct rtas_event *re)
  * print_re_priv_hdr_scn
  * @brief print the RTAS private header section
  *
- * @param res rtas_event_scn pointer to main a section
+ * @param shdr rtas_event_scn pointer to main a section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -285,7 +285,7 @@ rtas_get_usr_hdr_scn(struct rtas_event *re)
  * print_usr_hdr_subsystem_id
  * @brief Print the subsystem id from the Main B section
  *
- * @param mainb rtas_v6_main_b_scn pointer
+ * @param usrhdr rtas_v6_main_b_scn pointer
  * @return number of bytes written
  */
 int
@@ -328,7 +328,7 @@ print_usr_hdr_subsystem_id(struct rtas_usr_hdr_scn *usrhdr)
  * print_usr_hdr_event
  * @brief print the RTAS User Header section type data
  *
- * @param mainb rtas_usr_hdr_scn pointer
+ * @param usrhdr rtas_usr_hdr_scn pointer
  * @return number of bytes written
  */
 int
@@ -456,7 +456,7 @@ print_usr_hdr_event_data(struct rtas_usr_hdr_scn *usrhdr)
  * print_usr_hdr_action
  * @brief print the RTAS User Header Section action data
  *
- * @param mainb rtas_v6_us_hdr_scn pointer
+ * @param usrhdr rtas_v6_us_hdr_scn pointer
  * @return number of bytes written
  */
 int
@@ -505,7 +505,7 @@ print_usr_hdr_action(struct rtas_usr_hdr_scn *usrhdr)
  * print_re_usr_hdr_scn
  * @brief print the contents of a RTAS User Header section
  *
- * @param res rtas_event_scn ponter
+ * @param shdr rtas_event_scn ponter
  * @param verbosity verbose level of ouput
  * @return number of bytes written
  */
@@ -602,7 +602,7 @@ rtas_get_mt_scn(struct rtas_event *re)
  * print_re_mt_scn
  * @brief print the contents of a Machine Type section
  *
- * @param res rtas_event_scn pointer for mtms section
+ * @param shdr rtas_event_scn pointer for mtms section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

@@ -74,7 +74,7 @@ rtas_get_cpu_scn(struct rtas_event *re)
  * print_cpu_failure
  * @brief Print the contents of a cpu section
  *
- * @param res rtas_event_scn pointer to cpu section
+ * @param shdr rtas_event_scn pointer to cpu section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

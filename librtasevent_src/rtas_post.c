@@ -85,7 +85,7 @@ rtas_get_post_scn(struct rtas_event *re)
  * print_re_post_scn
  * @brief print the contents of a POST section
  *
- * @param res rtas_event_scn pointer for post section
+ * @param shdr rtas_event_scn pointer for post section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

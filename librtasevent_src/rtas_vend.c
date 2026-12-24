@@ -69,7 +69,7 @@ rtas_get_ibm_diag_scn(struct rtas_event *re)
  * print_re_ibm_diag_scn
  * @brief print the contents of an IBM diagnostics log section
  *
- * @param res rtas_event_scn pointer for IBM diagnostics log section
+ * @param shdr rtas_event_scn pointer for IBM diagnostics log section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -144,7 +144,7 @@ rtas_get_vend_errlog_scn(struct rtas_event *re)
  * print_re_vend_specific_scn
  * @brief print the contents of a vendor specific section
  *
- * @param res rtas_event_scn to print
+ * @param shdr rtas_event_scn to print
  * @param verbosity verbose level
  * @return number of bytes written
  */

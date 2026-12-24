@@ -70,7 +70,7 @@ rtas_get_mem_scn(struct rtas_event *re)
  * print_re_mem_scn
  * @brief print the contents of a RTAS memory controller detected error section
  *
- * @param res rtas_event_scn pointer for memory section
+ * @param shdr rtas_event_scn pointer for memory section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */

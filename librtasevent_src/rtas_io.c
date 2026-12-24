@@ -89,7 +89,7 @@ rtas_get_io_scn(struct rtas_event *re)
  * print_v4_io
  * @brief print the contents of a RTAS pre-version 6 I/O section
  *
- * @param res rtas_event_scn pointer to i/o section
+ * @param shdr rtas_event_scn pointer to i/o section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -173,7 +173,7 @@ print_v4_io(struct scn_header *shdr, int verbosity)
  * print_v6_io
  * @brief print the contents of a version 6 RTAS I/O section
  *
- * @param res rtas_event_scn pointer to i/o section
+ * @param shdr rtas_event_scn pointer to i/o section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */
@@ -286,7 +286,7 @@ print_v6_io(struct scn_header *shdr, int verbosity)
  * print_re_io_scn
  * @brief print the contents of a RTAS event i/o section
  *
- * @param res rtas_event_scn pointer for i/o section
+ * @param shdr rtas_event_scn pointer for i/o section
  * @param verbosity verbose level of output
  * @return number of bytes written
  */ 
