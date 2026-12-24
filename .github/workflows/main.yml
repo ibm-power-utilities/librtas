@@ -24,8 +24,6 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          # docker.io/fedora:rawhide has no ppc64le image; use Fedora's registry
-          - registry.fedoraproject.org/fedora:rawhide
           - docker.io/fedora:latest
           - docker.io/alpine:latest
         cc: [gcc, clang]
@@ -59,7 +57,6 @@ jobs:
       fail-fast: false
       matrix:
         image:
-          - docker.io/fedora:rawhide
           - docker.io/fedora:latest
         cc: [gcc, clang]
         include:
@@ -99,8 +96,6 @@ jobs:
             cc_pkg: gcc-powerpc-linux-gnu
             libc_pkg: libc6-dev-powerpc-cross
         image:
-          - docker.io/debian:unstable
-          - docker.io/debian:testing
           - docker.io/debian:stable
     steps:
     - uses: actions/checkout@v7

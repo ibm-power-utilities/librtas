@@ -1,0 +1,106 @@
+name: Weekly CI
+
+# Advisory builds against moving toolchains (Fedora rawhide, Debian
+# testing/unstable). New compiler releases can add warnings that are not
+# caused by any librtas change, so these do not gate the CI workflow.
+# Scheduled workflows run on the default branch.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qemu-ppc64le-builds:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          # docker.io/fedora:rawhide has no ppc64le image; use Fedora's registry
+          - registry.fedoraproject.org/fedora:rawhide
+        cc: [gcc, clang]
+        arch: [ppc64le]
+        include:
+          - cc: gcc
+            cflags: '-Werror'
+          - cc: clang
+            cflags: '-Wall -Werror'
+    steps:
+    - uses: actions/checkout@v7
+    - name: Register problem matchers
+      run: |
+        echo "::add-matcher::.github/problem-matchers/compiler-source.json"
+    - name: Install tools
+      run: |
+        sudo apt-get update -qy
+        sudo apt-get install -y qemu-user-binfmt
+    - name: Build and test
+      run: |
+        set -eux
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --emulate=${{ matrix.arch }} --cflags='${{ matrix.cflags }}' --no-distcheck
+
+  native-builds:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - docker.io/fedora:rawhide
+        cc: [gcc, clang]
+        include:
+          # Sanitizers run on native x86_64 only; ASan is unreliable under
+          # QEMU user-mode emulation.
+          - cc: gcc
+            cflags: '-Werror -Og -fsanitize=address -fsanitize=undefined'
+          - cc: clang
+            cflags: '-Wall -Werror -Og -fsanitize=address -fsanitize=undefined'
+    steps:
+    - uses: actions/checkout@v7
+    - name: Register problem matchers
+      run: |
+        echo "::add-matcher::.github/problem-matchers/compiler-source.json"
+    - name: Build and test
+      run: |
+        set -eux
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --cflags='${{ matrix.cflags }}' --install libasan --install libubsan --install compiler-rt --no-distcheck --no-abi-check
+
+  cross-builds:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - name: ppc64le
+            cc_cmd: powerpc64le-linux-gnu-gcc
+            cc_pkg: gcc-powerpc64le-linux-gnu
+            libc_pkg: libc6-dev-ppc64el-cross
+          - name: ppc64
+            cc_cmd: powerpc64-linux-gnu-gcc
+            cc_pkg: gcc-powerpc64-linux-gnu
+            libc_pkg: libc6-dev-ppc64-cross
+          - name: ppc32
+            cc_cmd: powerpc-linux-gnu-gcc
+            cc_pkg: gcc-powerpc-linux-gnu
+            libc_pkg: libc6-dev-powerpc-cross
+        image:
+          - docker.io/debian:unstable
+          - docker.io/debian:testing
+    steps:
+    - uses: actions/checkout@v7
+    - name: Register problem matchers
+      run: |
+        echo "::add-matcher::.github/problem-matchers/compiler-source.json"
+    - name: Build and test
+      run: |
+        set -eux
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.build.cc_cmd }} --cflags='-Werror' --install ${{ matrix.build.cc_pkg }} --install ${{ matrix.build.libc_pkg }} --no-tests --no-distcheck
