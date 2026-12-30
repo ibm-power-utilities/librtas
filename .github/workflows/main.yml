@@ -36,6 +36,10 @@ jobs:
           # Alpine has no libabigail and no musl ABI baseline.
           - image: docker.io/alpine:latest
             arg: --no-abi-check
+          # distcheck is slow under emulation, so run it on one job only.
+          - image: docker.io/fedora:latest
+            cc: gcc
+            distcheck: --distcheck
     steps:
     - uses: actions/checkout@v7
     - name: Register problem matchers
@@ -48,7 +52,7 @@ jobs:
     - name: Build and test
       run: |
         set -eux
-        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --emulate=${{ matrix.arch }} --cflags='${{ matrix.cflags }}' ${{ matrix.arg }} --no-distcheck
+        tools/build-with --distro=${{ matrix.image }} --cc=${{ matrix.cc }} --emulate=${{ matrix.arch }} --cflags='${{ matrix.cflags }}' ${{ matrix.arg }} ${{ matrix.distcheck || '--no-distcheck' }}
 
   native-builds:
     runs-on: ubuntu-26.04
