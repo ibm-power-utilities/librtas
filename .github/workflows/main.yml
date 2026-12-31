@@ -131,3 +131,21 @@ jobs:
         cd /tmp/build
         ${GITHUB_WORKSPACE}/configure
         make doc doxygen_warn_as_error=YES
+
+  symbols:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - name: Install tools
+      run: |
+        sudo apt-get update -qy
+        sudo apt-get install -y --no-install-recommends autoconf automake libtool
+    - name: Check exported symbols
+      run: |
+        set -eux
+        autoreconf --install -Wall
+        mkdir /tmp/build
+        cd /tmp/build
+        ${GITHUB_WORKSPACE}/configure
+        make -j"$(nproc)" symbol-check

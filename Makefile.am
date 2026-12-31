@@ -2,6 +2,8 @@ ACLOCAL_AMFLAGS = -I m4
 
 EXTRA_DIST = README COPYING.LESSER
 EXTRA_DIST += doc/doxygen.rtas doc/doxygen.rtasevent Changelog
+EXTRA_DIST += tools/check-exported-symbols
+EXTRA_DIST += data/leaked-symbols/librtas.txt data/leaked-symbols/librtasevent.txt
 
 docdir = $(datadir)/doc/@PACKAGE@
 doc_DATA = README COPYING.LESSER
@@ -120,6 +122,24 @@ librtasevent-abi-check: librtasevent.la
 		printf "librtasevent ABI check skipped, %s not present\n" $(librtasevent_abi_xml) ; \
 	fi
  endif # cmd_abidiff
+
+# Fail if a library exports a symbol that is not declared in an installed
+# header, other than the known leaks listed in data/leaked-symbols/.
+librtas_headers = $(srcdir)/librtas_src/librtas.h
+librtasevent_headers = $(srcdir)/librtasevent_src/librtasevent.h \
+	$(srcdir)/librtasevent_src/librtasevent_v4.h \
+	$(srcdir)/librtasevent_src/librtasevent_v6.h
+
+.PHONY: symbol-check librtas-symbol-check librtasevent-symbol-check
+symbol-check: librtas-symbol-check librtasevent-symbol-check
+librtas-symbol-check: librtas.la
+	NM="$(NM)" $(srcdir)/tools/check-exported-symbols \
+		$(srcdir)/data/leaked-symbols/librtas.txt \
+		$(librtas_dso) $(librtas_headers)
+librtasevent-symbol-check: librtasevent.la
+	NM="$(NM)" $(srcdir)/tools/check-exported-symbols \
+		$(srcdir)/data/leaked-symbols/librtasevent.txt \
+		$(librtasevent_dso) $(librtasevent_headers)
 
 # API documentation (not part of "all"). Doxygen is run from $(srcdir)
 # because the configs use relative paths, and the output is redirected to the

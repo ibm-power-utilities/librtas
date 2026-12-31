@@ -1,0 +1,9 @@
+# Symbols exported by librtas.so that are not declared in an installed
+# header (they are only declared in internal.h). Hiding them needs an ABI
+# baseline regeneration. Do not add to this list; remove entries as the
+# symbols are hidden or declared.
+dbg_lvl
+interface_exists
+read_entire_file
+rtas_token
+sanity_check

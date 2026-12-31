@@ -1,0 +1,61 @@
+#!/bin/bash
+#
+# Check that every symbol a shared library exports is declared in one of its
+# installed headers.
+#
+# Usage: check-exported-symbols ALLOWLIST LIBRARY HEADER...
+#
+# ALLOWLIST names symbols that are exported but known not to be declared in
+# an installed header (one per line, '#' starts a comment). It exists so the
+# check can be enforced for new code while the existing leaks are dealt with;
+# entries should only ever be removed. An entry that is no longer a leak
+# (the symbol was hidden, removed or declared) is an error, so the list
+# shrinks as the leaks are fixed.
+#
+# A symbol counts as declared when its name appears as a whole word in any of
+# the HEADERs. Set NM to use a different nm.
+
+set -eu
+
+if [ $# -lt 3 ]; then
+	echo "usage: ${0##*/} ALLOWLIST LIBRARY HEADER..." >&2
+	exit 2
+fi
+
+allowlist="$1"
+library="$2"
+shift 2
+
+nm="${NM:-nm}"
+status=0
+
+exported="$($nm -D --defined-only "${library}" | awk '{print $3}' | sort -u)"
+allowed="$(sed -e 's/#.*//' -e 's/[[:space:]]*$//' "${allowlist}" | grep . | sort -u || true)"
+
+for sym in ${exported}; do
+	if grep -qw -- "${sym}" "$@"; then
+		continue
+	fi
+	if ! grep -qxF -- "${sym}" <<< "${allowed}"; then
+		echo "error: ${library##*/} exports '${sym}', which is not declared" \
+		     "in an installed header" >&2
+		status=1
+	fi
+done
+
+for sym in ${allowed}; do
+	if ! grep -qxF -- "${sym}" <<< "${exported}"; then
+		echo "error: '${sym}' is in ${allowlist} but ${library##*/}" \
+		     "does not export it; remove it from the list" >&2
+		status=1
+	elif grep -qw -- "${sym}" "$@"; then
+		echo "error: '${sym}' is in ${allowlist} but is declared in an" \
+		     "installed header; remove it from the list" >&2
+		status=1
+	fi
+done
+
+if [ "${status}" -eq 0 ]; then
+	echo "${library##*/}: all exported symbols are declared or allowed"
+fi
+exit "${status}"
