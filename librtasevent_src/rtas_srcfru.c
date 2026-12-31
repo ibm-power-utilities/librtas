@@ -167,8 +167,8 @@ parse_fru_mr_scn(struct rtas_event *re)
     return (struct rtas_fru_hdr *)fru_mr;
 }
 
-void parse_fru_scn(struct rtas_event *re, struct rtas_fru_scn *fru,
-		   struct rtas_fru_scn_raw *rawfru)
+static void parse_fru_scn(struct rtas_event *re, struct rtas_fru_scn *fru,
+			  struct rtas_fru_scn_raw *rawfru)
 {
     fru->length = rawfru->length;
 
@@ -534,7 +534,7 @@ print_fru_mr_scn(struct rtas_fru_hdr *fruhdr, int verbosity)
  * @param count current fru section number that we are printing
  * @return number of bytes written
  */
-int
+static int
 print_re_fru_scn(struct rtas_fru_scn *fru, int verbosity, int count)
 {
     struct rtas_fru_hdr *fruhdr;
@@ -584,7 +584,7 @@ print_re_fru_scn(struct rtas_fru_scn *fru, int verbosity, int count)
  * @param src rtas_v6_src_scn pointer
  * @return number of bytes written
  */
-int
+static int
 print_src_refcode(struct rtas_src_scn *src)
 {
     int i, len = 0;

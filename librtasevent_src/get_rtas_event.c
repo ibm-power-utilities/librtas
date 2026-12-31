@@ -293,7 +293,7 @@ static void parse_re_exthdr(struct rtas_event *re,
  * @param re rtas_event pointer
  * @return rtas_event pointer on success, NULL on failure
  */
-struct rtas_event *
+static struct rtas_event *
 parse_v6_rtas_event(struct rtas_event *re)
 {
     struct rtas_v6_hdr_raw *v6hdr;

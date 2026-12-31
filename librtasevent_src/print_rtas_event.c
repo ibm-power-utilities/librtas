@@ -103,7 +103,7 @@ static char *rtas_disposition_names[] = {
  * rtas_entity_names
  * @brief description of the initiator and target names
  */
-char *rtas_entity_names[] = { /* for initiator & targets */
+static char *rtas_entity_names[] = { /* for initiator & targets */
     "Unknown", "CPU", "PCI", "ISA", "Memory", "Power Management",
     "Hot Plug", "(7)", "(8)", "(9)", "(10)", "(11)", "(12)",
     "(13)", "(14)", "(15)"

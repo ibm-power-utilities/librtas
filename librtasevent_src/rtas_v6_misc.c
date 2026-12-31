@@ -288,7 +288,7 @@ rtas_get_usr_hdr_scn(struct rtas_event *re)
  * @param usrhdr rtas_v6_main_b_scn pointer
  * @return number of bytes written
  */
-int
+static int
 print_usr_hdr_subsystem_id(struct rtas_usr_hdr_scn *usrhdr)
 {
     unsigned int id = usrhdr->subsystem_id;
@@ -331,7 +331,7 @@ print_usr_hdr_subsystem_id(struct rtas_usr_hdr_scn *usrhdr)
  * @param usrhdr rtas_usr_hdr_scn pointer
  * @return number of bytes written
  */
-int
+static int
 print_usr_hdr_event_data(struct rtas_usr_hdr_scn *usrhdr)
 {
     int len = 0;
@@ -459,7 +459,7 @@ print_usr_hdr_event_data(struct rtas_usr_hdr_scn *usrhdr)
  * @param usrhdr rtas_v6_us_hdr_scn pointer
  * @return number of bytes written
  */
-int
+static int
 print_usr_hdr_action(struct rtas_usr_hdr_scn *usrhdr)
 {
     int len = 0;
