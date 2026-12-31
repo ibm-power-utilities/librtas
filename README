@@ -69,10 +69,10 @@ The rules for changes are:
    ABI check fails on any change, including added symbols, so the baselines
    cannot be forgotten.
 2. Every exported symbol must be declared in an installed header. Make helper
-   functions static, or mark them __attribute__((visibility("hidden"))) if
-   they are shared between source files. The existing exceptions are listed
-   in data/leaked-symbols/; do not add to those lists, remove entries as the
-   symbols are hidden.
+   functions static, or, if they are shared between source files, declare
+   them RTAS_INTERNAL (internal.h in librtas, rtas_event.h in librtasevent) to
+   keep them out of the shared object. There are no known exceptions; the
+   lists in data/leaked-symbols/ are empty and should stay that way.
 3. Removing or changing the signature of a public symbol is an ABI break:
    increment CURRENT, reset AGE to 0, and consider changing the soname.
 4. At release time, regenerate the baselines so that the ABI check compares

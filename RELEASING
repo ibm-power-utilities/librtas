@@ -45,7 +45,7 @@ the previous release tag (for example v2.0.7).
    subject such as "data/abixml: regenerate ABI definitions as of vX.Y.Z".
 
 4. Check the symbol allow-lists. "make symbol-check" must pass, and
-   data/leaked-symbols/ must only have shrunk since PREV:
+   data/leaked-symbols/ should still be empty (comments only):
 
        git diff PREV -- data/leaked-symbols
 
