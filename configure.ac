@@ -35,6 +35,7 @@ AC_DEFUN([LIBRTAS_SET_FLAGS], [
         -Wextra                       \
         -Wformat-signedness           \
         -Wformat=2                    \
+        -Wmissing-prototypes          \
         -Wno-unused-parameter         \
         -Wpointer-arith               \
         -Wshadow                      \
