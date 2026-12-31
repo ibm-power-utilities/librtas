@@ -76,4 +76,4 @@ The rules for changes are:
 3. Removing or changing the signature of a public symbol is an ABI break:
    increment CURRENT, reset AGE to 0, and consider changing the soname.
 4. At release time, regenerate the baselines so that the ABI check compares
-   against the last release.
+   against the last release. See RELEASING.
