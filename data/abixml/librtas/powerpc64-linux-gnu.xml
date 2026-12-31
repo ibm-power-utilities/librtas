@@ -3,10 +3,6 @@
     <dependency name='libc.so.6'/>
   </elf-needed>
   <elf-function-symbols>
-    <!-- interface_exists -->
-    <elf-symbol name='interface_exists' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
-    <!-- read_entire_file -->
-    <elf-symbol name='read_entire_file' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
     <!-- rtas_activate_firmware -->
     <elf-symbol name='rtas_activate_firmware' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
     <!-- rtas_cfg_connector -->
@@ -71,20 +67,12 @@
     <elf-symbol name='rtas_set_time' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
     <!-- rtas_suspend_me -->
     <elf-symbol name='rtas_suspend_me' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
-    <!-- rtas_token -->
-    <elf-symbol name='rtas_token' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
     <!-- rtas_update_nodes -->
     <elf-symbol name='rtas_update_nodes' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
     <!-- rtas_update_properties -->
     <elf-symbol name='rtas_update_properties' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
-    <!-- sanity_check -->
-    <elf-symbol name='sanity_check' type='func-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
   </elf-function-symbols>
-  <elf-variable-symbols>
-    <!-- dbg_lvl -->
-    <elf-symbol name='dbg_lvl' size='4' type='object-type' binding='global-binding' visibility='default-visibility' is-defined='yes'/>
-  </elf-variable-symbols>
-  <abi-instr address-size='64' path='librtas_src/ofdt.c' comp-dir-path='/source' language='LANG_C99'>
+  <abi-instr address-size='64' path='librtas_src/indices.c' comp-dir-path='/source' language='LANG_C99'>
     <!-- char -->
     <type-decl name='char' size-in-bits='8' id='a84c031d'/>
     <!-- int -->
@@ -95,29 +83,88 @@
     <type-decl name='unsigned long int' size-in-bits='64' id='f0981eeb'/>
     <!-- char* -->
     <pointer-type-def type-id='a84c031d' size-in-bits='64' id='26a90f95'/>
-    <!-- char** -->
-    <pointer-type-def type-id='26a90f95' size-in-bits='64' id='9b23c9ad'/>
-    <!-- const char -->
-    <qualified-type-def type-id='a84c031d' const='yes' id='9b45d938'/>
-    <!-- const char* -->
-    <pointer-type-def type-id='9b45d938' size-in-bits='64' id='80f4b756'/>
-    <!-- size_t* -->
-    <pointer-type-def type-id='b59d7dce' size-in-bits='64' id='78c01427'/>
-    <!-- int rtas_token(const char*) -->
-    <function-decl name='rtas_token' mangled-name='rtas_token' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_token'>
-      <!-- parameter of type 'const char*' -->
-      <parameter type-id='80f4b756' name='call_name'/>
+    <!-- int* -->
+    <pointer-type-def type-id='95e97e5e' size-in-bits='64' id='7292109c'/>
+    <!-- void* -->
+    <pointer-type-def type-id='48b5725f' size-in-bits='64' id='eaa32e2f'/>
+    <!-- void -->
+    <type-decl name='void' id='48b5725f'/>
+    <!-- int rtas_get_indices(int, int, char*, size_t, int, int*) -->
+    <function-decl name='rtas_get_indices' mangled-name='rtas_get_indices' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_indices'>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='is_sensor'/>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='type'/>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='workarea'/>
+      <!-- parameter of type 'typedef size_t' -->
+      <parameter type-id='b59d7dce' name='size'/>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='start'/>
+      <!-- parameter of type 'int*' -->
+      <parameter type-id='7292109c' name='next'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
-    <!-- int read_entire_file(int, char**, size_t*) -->
-    <function-decl name='read_entire_file' mangled-name='read_entire_file' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='read_entire_file'>
+    <!-- int rtas_get_dynamic_sensor(int, void*, int*) -->
+    <function-decl name='rtas_get_dynamic_sensor' mangled-name='rtas_get_dynamic_sensor' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_dynamic_sensor'>
       <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='fd'/>
-      <!-- parameter of type 'char**' -->
-      <parameter type-id='9b23c9ad' name='buf'/>
-      <!-- parameter of type 'size_t*' -->
-      <parameter type-id='78c01427' name='len'/>
+      <parameter type-id='95e97e5e' name='sensor'/>
+      <!-- parameter of type 'void*' -->
+      <parameter type-id='eaa32e2f' name='loc_code'/>
+      <!-- parameter of type 'int*' -->
+      <parameter type-id='7292109c' name='state'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+    <!-- int rtas_set_dynamic_indicator(int, int, void*) -->
+    <function-decl name='rtas_set_dynamic_indicator' mangled-name='rtas_set_dynamic_indicator' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_dynamic_indicator'>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='indicator'/>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='new_value'/>
+      <!-- parameter of type 'void*' -->
+      <parameter type-id='eaa32e2f' name='loc_code'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+  </abi-instr>
+  <abi-instr address-size='64' path='librtas_src/physical-attestation.c' comp-dir-path='/source' language='LANG_C99'>
+    <!-- int rtas_physical_attestation(char*, int, int*, int*) -->
+    <function-decl name='rtas_physical_attestation' mangled-name='rtas_physical_attestation' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_physical_attestation'>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='workarea'/>
+      <!-- parameter of type 'int' -->
+      <parameter type-id='95e97e5e' name='seq_num'/>
+      <!-- parameter of type 'int*' -->
+      <parameter type-id='7292109c' name='next_seq_num'/>
+      <!-- parameter of type 'int*' -->
+      <parameter type-id='7292109c' name='work_area_bytes'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+  </abi-instr>
+  <abi-instr address-size='64' path='librtas_src/platform-dump.c' comp-dir-path='/source' language='LANG_C99'>
+    <!-- typedef unsigned long int __uint64_t -->
+    <typedef-decl name='__uint64_t' type-id='f0981eeb' id='8910171f'/>
+    <!-- typedef __uint64_t uint64_t -->
+    <typedef-decl name='uint64_t' type-id='8910171f' id='9c313c2d'/>
+    <!-- uint64_t* -->
+    <pointer-type-def type-id='9c313c2d' size-in-bits='64' id='5d6479ae'/>
+    <!-- int rtas_platform_dump(uint64_t, uint64_t, void*, size_t, uint64_t*, uint64_t*) -->
+    <function-decl name='rtas_platform_dump' mangled-name='rtas_platform_dump' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_platform_dump'>
+      <!-- parameter of type 'typedef uint64_t' -->
+      <parameter type-id='9c313c2d' name='dump_tag'/>
+      <!-- parameter of type 'typedef uint64_t' -->
+      <parameter type-id='9c313c2d' name='sequence'/>
+      <!-- parameter of type 'void*' -->
+      <parameter type-id='eaa32e2f' name='buffer'/>
+      <!-- parameter of type 'typedef size_t' -->
+      <parameter type-id='b59d7dce' name='length'/>
+      <!-- parameter of type 'uint64_t*' -->
+      <parameter type-id='5d6479ae' name='seq_next'/>
+      <!-- parameter of type 'uint64_t*' -->
+      <parameter type-id='5d6479ae' name='bytes_ret'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
@@ -125,33 +172,16 @@
   <abi-instr address-size='64' path='librtas_src/syscall_calls.c' comp-dir-path='/source' language='LANG_C99'>
     <!-- typedef unsigned int __uint32_t -->
     <typedef-decl name='__uint32_t' type-id='f0981eec' id='62f1140c'/>
-    <!-- typedef unsigned long int __uint64_t -->
-    <typedef-decl name='__uint64_t' type-id='f0981eeb' id='8910171f'/>
     <!-- typedef __uint32_t uint32_t -->
     <typedef-decl name='uint32_t' type-id='62f1140c' id='8f92235e'/>
-    <!-- typedef __uint64_t uint64_t -->
-    <typedef-decl name='uint64_t' type-id='8910171f' id='9c313c2d'/>
     <!-- unsigned int -->
     <type-decl name='unsigned int' size-in-bits='32' id='f0981eec'/>
-    <!-- int* -->
-    <pointer-type-def type-id='95e97e5e' size-in-bits='64' id='7292109c'/>
     <!-- uint32_t* -->
     <pointer-type-def type-id='8f92235e' size-in-bits='64' id='90421557'/>
-    <!-- uint64_t* -->
-    <pointer-type-def type-id='9c313c2d' size-in-bits='64' id='5d6479ae'/>
     <!-- unsigned int* -->
     <pointer-type-def type-id='f0981eec' size-in-bits='64' id='807869d3'/>
-    <!-- void* -->
-    <pointer-type-def type-id='48b5725f' size-in-bits='64' id='eaa32e2f'/>
-    <!-- void -->
-    <type-decl name='void' id='48b5725f'/>
     <!-- int dbg_lvl -->
-    <var-decl name='dbg_lvl' type-id='95e97e5e' mangled-name='dbg_lvl' visibility='default' elf-symbol-id='dbg_lvl'/>
-    <!-- int sanity_check() -->
-    <function-decl name='sanity_check' mangled-name='sanity_check' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='sanity_check'>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
+    <var-decl name='dbg_lvl' type-id='95e97e5e' visibility='default'/>
     <!-- int rtas_activate_firmware() -->
     <function-decl name='rtas_activate_firmware' mangled-name='rtas_activate_firmware' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_activate_firmware'>
       <!-- int -->
@@ -223,34 +253,6 @@
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
-    <!-- int rtas_get_dynamic_sensor(int, void*, int*) -->
-    <function-decl name='rtas_get_dynamic_sensor' mangled-name='rtas_get_dynamic_sensor' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_dynamic_sensor'>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='sensor'/>
-      <!-- parameter of type 'void*' -->
-      <parameter type-id='eaa32e2f' name='loc_code'/>
-      <!-- parameter of type 'int*' -->
-      <parameter type-id='7292109c' name='state'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
-    <!-- int rtas_get_indices(int, int, char*, size_t, int, int*) -->
-    <function-decl name='rtas_get_indices' mangled-name='rtas_get_indices' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_indices'>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='is_sensor'/>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='type'/>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='workarea'/>
-      <!-- parameter of type 'typedef size_t' -->
-      <parameter type-id='b59d7dce' name='size'/>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='start'/>
-      <!-- parameter of type 'int*' -->
-      <parameter type-id='7292109c' name='next'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
     <!-- int rtas_get_power_level(int, int*) -->
     <function-decl name='rtas_get_power_level' mangled-name='rtas_get_power_level' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_power_level'>
       <!-- parameter of type 'int' -->
@@ -268,17 +270,6 @@
       <parameter type-id='95e97e5e' name='index'/>
       <!-- parameter of type 'int*' -->
       <parameter type-id='7292109c' name='state'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
-    <!-- int rtas_get_sysparm(unsigned int, unsigned int, char*) -->
-    <function-decl name='rtas_get_sysparm' mangled-name='rtas_get_sysparm' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_sysparm'>
-      <!-- parameter of type 'unsigned int' -->
-      <parameter type-id='f0981eec' name='parameter'/>
-      <!-- parameter of type 'unsigned int' -->
-      <parameter type-id='f0981eec' name='length'/>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='data'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
@@ -301,23 +292,6 @@
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
-    <!-- int rtas_get_vpd(char*, char*, size_t, unsigned int, unsigned int*, unsigned int*) -->
-    <function-decl name='rtas_get_vpd' mangled-name='rtas_get_vpd' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_vpd'>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='loc_code'/>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='workarea'/>
-      <!-- parameter of type 'typedef size_t' -->
-      <parameter type-id='b59d7dce' name='size'/>
-      <!-- parameter of type 'unsigned int' -->
-      <parameter type-id='f0981eec' name='sequence'/>
-      <!-- parameter of type 'unsigned int*' -->
-      <parameter type-id='807869d3' name='seq_next'/>
-      <!-- parameter of type 'unsigned int*' -->
-      <parameter type-id='807869d3' name='bytes_ret'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
     <!-- int rtas_lpar_perftools(int, char*, unsigned int, unsigned int, unsigned int*) -->
     <function-decl name='rtas_lpar_perftools' mangled-name='rtas_lpar_perftools' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_lpar_perftools'>
       <!-- parameter of type 'int' -->
@@ -330,23 +304,6 @@
       <parameter type-id='f0981eec' name='sequence'/>
       <!-- parameter of type 'unsigned int*' -->
       <parameter type-id='807869d3' name='seq_next'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
-    <!-- int rtas_platform_dump(uint64_t, uint64_t, void*, size_t, uint64_t*, uint64_t*) -->
-    <function-decl name='rtas_platform_dump' mangled-name='rtas_platform_dump' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_platform_dump'>
-      <!-- parameter of type 'typedef uint64_t' -->
-      <parameter type-id='9c313c2d' name='dump_tag'/>
-      <!-- parameter of type 'typedef uint64_t' -->
-      <parameter type-id='9c313c2d' name='sequence'/>
-      <!-- parameter of type 'void*' -->
-      <parameter type-id='eaa32e2f' name='buffer'/>
-      <!-- parameter of type 'typedef size_t' -->
-      <parameter type-id='b59d7dce' name='length'/>
-      <!-- parameter of type 'uint64_t*' -->
-      <parameter type-id='5d6479ae' name='seq_next'/>
-      <!-- parameter of type 'uint64_t*' -->
-      <parameter type-id='5d6479ae' name='bytes_ret'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
@@ -376,17 +333,6 @@
     <function-decl name='rtas_set_debug' mangled-name='rtas_set_debug' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_debug'>
       <!-- parameter of type 'int' -->
       <parameter type-id='95e97e5e' name='level'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
-    <!-- int rtas_set_dynamic_indicator(int, int, void*) -->
-    <function-decl name='rtas_set_dynamic_indicator' mangled-name='rtas_set_dynamic_indicator' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_dynamic_indicator'>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='indicator'/>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='new_value'/>
-      <!-- parameter of type 'void*' -->
-      <parameter type-id='eaa32e2f' name='loc_code'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
@@ -442,15 +388,6 @@
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
-    <!-- int rtas_set_sysparm(unsigned int, char*) -->
-    <function-decl name='rtas_set_sysparm' mangled-name='rtas_set_sysparm' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_sysparm'>
-      <!-- parameter of type 'unsigned int' -->
-      <parameter type-id='f0981eec' name='parameter'/>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='data'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
     <!-- int rtas_set_time(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t) -->
     <function-decl name='rtas_set_time' mangled-name='rtas_set_time' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_time'>
       <!-- parameter of type 'typedef uint32_t' -->
@@ -495,28 +432,10 @@
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>
-    <!-- int rtas_physical_attestation(char*, int, int*, int*) -->
-    <function-decl name='rtas_physical_attestation' mangled-name='rtas_physical_attestation' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_physical_attestation'>
-      <!-- parameter of type 'char*' -->
-      <parameter type-id='26a90f95' name='workarea'/>
-      <!-- parameter of type 'int' -->
-      <parameter type-id='95e97e5e' name='seq_num'/>
-      <!-- parameter of type 'int*' -->
-      <parameter type-id='7292109c' name='next_seq_num'/>
-      <!-- parameter of type 'int*' -->
-      <parameter type-id='7292109c' name='work_area_bytes'/>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
   </abi-instr>
   <abi-instr address-size='64' path='librtas_src/syscall_rmo.c' comp-dir-path='/source' language='LANG_C99'>
     <!-- void** -->
     <pointer-type-def type-id='eaa32e2f' size-in-bits='64' id='63e171df'/>
-    <!-- int interface_exists() -->
-    <function-decl name='interface_exists' mangled-name='interface_exists' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='interface_exists'>
-      <!-- int -->
-      <return type-id='95e97e5e'/>
-    </function-decl>
     <!-- int rtas_free_rmo_buffer(void*, uint32_t, size_t) -->
     <function-decl name='rtas_free_rmo_buffer' mangled-name='rtas_free_rmo_buffer' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_free_rmo_buffer'>
       <!-- parameter of type 'void*' -->
@@ -536,6 +455,47 @@
       <parameter type-id='63e171df' name='buf'/>
       <!-- parameter of type 'uint32_t*' -->
       <parameter type-id='90421557' name='phys_addr'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+  </abi-instr>
+  <abi-instr address-size='64' path='librtas_src/sysparm.c' comp-dir-path='/source' language='LANG_C99'>
+    <!-- int rtas_get_sysparm(unsigned int, unsigned int, char*) -->
+    <function-decl name='rtas_get_sysparm' mangled-name='rtas_get_sysparm' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_sysparm'>
+      <!-- parameter of type 'unsigned int' -->
+      <parameter type-id='f0981eec' name='parameter'/>
+      <!-- parameter of type 'unsigned int' -->
+      <parameter type-id='f0981eec' name='length'/>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='data'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+    <!-- int rtas_set_sysparm(unsigned int, char*) -->
+    <function-decl name='rtas_set_sysparm' mangled-name='rtas_set_sysparm' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_set_sysparm'>
+      <!-- parameter of type 'unsigned int' -->
+      <parameter type-id='f0981eec' name='parameter'/>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='data'/>
+      <!-- int -->
+      <return type-id='95e97e5e'/>
+    </function-decl>
+  </abi-instr>
+  <abi-instr address-size='64' path='librtas_src/vpd.c' comp-dir-path='/source' language='LANG_C99'>
+    <!-- int rtas_get_vpd(char*, char*, size_t, unsigned int, unsigned int*, unsigned int*) -->
+    <function-decl name='rtas_get_vpd' mangled-name='rtas_get_vpd' visibility='default' binding='global' size-in-bits='64' elf-symbol-id='rtas_get_vpd'>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='loc_code'/>
+      <!-- parameter of type 'char*' -->
+      <parameter type-id='26a90f95' name='workarea'/>
+      <!-- parameter of type 'typedef size_t' -->
+      <parameter type-id='b59d7dce' name='size'/>
+      <!-- parameter of type 'unsigned int' -->
+      <parameter type-id='f0981eec' name='sequence'/>
+      <!-- parameter of type 'unsigned int*' -->
+      <parameter type-id='807869d3' name='seq_next'/>
+      <!-- parameter of type 'unsigned int*' -->
+      <parameter type-id='807869d3' name='bytes_ret'/>
       <!-- int -->
       <return type-id='95e97e5e'/>
     </function-decl>

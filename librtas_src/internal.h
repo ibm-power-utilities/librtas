@@ -49,10 +49,16 @@ struct region {
 
 int rtas_get_rmo_buffer(size_t size, void **buf, uint32_t *phys_addr);
 int rtas_free_rmo_buffer(void *buf, uint32_t phys_addr, size_t size);
-int interface_exists(void);
-int read_entire_file(int fd, char **buf, size_t *len);
-int rtas_token(const char *call_name);
-int sanity_check(void);
+/*
+ * Symbols shared between source files of the library but not part of its
+ * API: keep them out of the shared object's exported symbols.
+ */
+#define RTAS_INTERNAL __attribute__((visibility("hidden")))
+
+RTAS_INTERNAL int interface_exists(void);
+RTAS_INTERNAL int read_entire_file(int fd, char **buf, size_t *len);
+RTAS_INTERNAL int rtas_token(const char *call_name);
+RTAS_INTERNAL int sanity_check(void);
 
 #define CALL_AGAIN 1
 unsigned int handle_delay(int status, uint64_t * elapsed);
@@ -63,7 +69,7 @@ int rtas_call(const char *name, int ninputs, int nrets, ...);
 #define BITS32_HI(_num) (uint32_t) (_num >> 32) 
 #define BITS64(_high, _low) (uint64_t) (((uint64_t) _high << 32) | _low)
 
-extern int dbg_lvl;
+RTAS_INTERNAL extern int dbg_lvl;
 
 static inline __attribute__((format(printf, 2, 3)))
 void rtas_dbg(const char *func, const char *fmt, ...)
