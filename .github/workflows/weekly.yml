@@ -32,7 +32,7 @@ jobs:
           - cc: clang
             cflags: '-Wall -Werror'
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -63,7 +63,7 @@ jobs:
           - cc: clang
             cflags: '-Wall -Werror -Og -fsanitize=address -fsanitize=undefined'
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -96,7 +96,7 @@ jobs:
           - docker.io/debian:unstable
           - docker.io/debian:testing
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"

@@ -41,7 +41,7 @@ jobs:
             cc: gcc
             distcheck: --distcheck
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -71,7 +71,7 @@ jobs:
           - cc: clang
             cflags: '-Wall -Werror -Og -fsanitize=address -fsanitize=undefined'
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -102,7 +102,7 @@ jobs:
         image:
           - docker.io/debian:stable
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -115,7 +115,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Register problem matchers
       run: |
         echo "::add-matcher::.github/problem-matchers/compiler-source.json"
@@ -136,7 +136,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - name: Install tools
       run: |
         sudo apt-get update -qy
