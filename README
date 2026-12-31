@@ -48,3 +48,32 @@ rtas_lpar_perftools
 rtas_set_sysparm
 rtas_update_nodes
 rtas_update_properties
+
+ABI Policy:
+-----------
+Both libraries keep a stable ABI. Two checks enforce it; CI runs them and
+they can be run locally:
+
+make abi-check     compares the built libraries with the baselines in
+                   data/abixml/ (needs abidiff from libabigail; baselines
+                   exist for powerpc, powerpc64 and powerpc64le on glibc).
+make symbol-check  fails if a library exports a symbol that is not declared
+                   in one of its installed headers.
+
+The rules for changes are:
+
+1. Adding to the public API: the same commit declares the function in the
+   installed header, regenerates the three ABI baselines with
+   tools/generate-abi-defs, and updates LIBRTAS_* or LIBRTASEVENT_*
+   (CURRENT:REVISION:AGE) in Makefile.am following the libtool rules. The
+   ABI check fails on any change, including added symbols, so the baselines
+   cannot be forgotten.
+2. Every exported symbol must be declared in an installed header. Make helper
+   functions static, or mark them __attribute__((visibility("hidden"))) if
+   they are shared between source files. The existing exceptions are listed
+   in data/leaked-symbols/; do not add to those lists, remove entries as the
+   symbols are hidden.
+3. Removing or changing the signature of a public symbol is an ABI break:
+   increment CURRENT, reset AGE to 0, and consider changing the soname.
+4. At release time, regenerate the baselines so that the ABI check compares
+   against the last release.
