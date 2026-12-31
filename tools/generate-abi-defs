@@ -117,7 +117,7 @@ cleanup() {
     set +e
     echo "Cleaning up worktree ${worktree_dir}"
     test -d "$worktree_dir" && cd "$worktree_dir" && git clean -xdf
-    cd "$orig_dir" && git worktree remove "$worktree_dir"
+    cd "$orig_dir" && git worktree remove --force "$worktree_dir"
     test -d "$worktree_dir" && rm -r "$worktree_dir"
 }
 
@@ -151,6 +151,7 @@ pkgs=(
     libc6-dev-ppc64el-cross
     libtool
     make
+    pkgconf
 )
 
 apt-get update
