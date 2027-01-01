@@ -85,13 +85,16 @@ noinst_HEADERS += librtasevent_src/rtas_event.h \
 
 if ENABLE_TESTS
 
-check_PROGRAMS = tests/link_librtas tests/dlopen_librtas tests/rtas_set_debug
+check_PROGRAMS = tests/link_librtas tests/dlopen_librtas tests/rtas_set_debug \
+	tests/librtasevent_parse
 
 tests_link_librtas_LDADD = librtas.la $(CMOCKA_LIBS)
 
 tests_dlopen_librtas_LDADD = $(CMOCKA_LIBS)
 
 tests_rtas_set_debug_LDADD = librtas.la $(CMOCKA_LIBS)
+
+tests_librtasevent_parse_LDADD = librtasevent.la $(CMOCKA_LIBS)
 
 TESTS = $(check_PROGRAMS)
 
