@@ -610,6 +610,7 @@ int
 print_re_mt_scn(struct scn_header *shdr, int verbosity)
 {
     struct rtas_mt_scn *mt;
+    struct rtas_v6_hdr v6hdr;
     int len = 0;
 
     if (shdr->scn_id != RTAS_MT_SCN) {
@@ -618,8 +619,10 @@ print_re_mt_scn(struct scn_header *shdr, int verbosity)
     }
 
     mt = (struct rtas_mt_scn *)shdr;
-    
-    len += print_v6_hdr("Machine Type", (struct rtas_v6_hdr *)&mt->v6hdr, verbosity);
+
+    /* mt->v6hdr is the raw, big endian header as it came off the wire. */
+    parse_v6_hdr(&v6hdr, &mt->v6hdr);
+    len += print_v6_hdr("Machine Type", &v6hdr, verbosity);
     len += print_mtms(&mt->mtms);
     len += rtas_print("\n");
 
